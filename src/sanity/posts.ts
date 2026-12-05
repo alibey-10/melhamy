@@ -66,7 +66,7 @@ const POST_QUERY = `*[_type == "post" && slug.current == $slug][0] {
 
 const SITEMAP_QUERY = `{
   "posts": *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
-    "slug": slug.current, _updatedAt
+    "slug": slug.current, publishedAt
   },
   "books": *[_type == "book" && defined(slug.current) && count(editions) > 0] {
     "slug": slug.current, _updatedAt
@@ -109,10 +109,11 @@ export const getPost = createServerFn({ method: 'GET' })
   .validator((slug: string) => slug)
   .handler(({ data: slug }) => sanityClient.fetch<Post | null>(POST_QUERY, { slug }))
 
-/** Every article and book slug with its last edit, for the sitemap. */
+/** Article slugs with their publish dates, and book slugs with their last edit, for the sitemap. */
 export function getSitemapEntries() {
-  type Entry = { slug: string; _updatedAt: string }
-  return sanityClient.fetch<{ posts: Entry[]; books: Entry[] }>(SITEMAP_QUERY)
+  type Post = { slug: string; publishedAt?: string }
+  type Book = { slug: string; _updatedAt: string }
+  return sanityClient.fetch<{ posts: Post[]; books: Book[] }>(SITEMAP_QUERY)
 }
 
 /** The slug of the article imported from this Blogger URL, or `null`. */
