@@ -13,20 +13,24 @@ function entry(path: string, lastmod?: string) {
   return `<url><loc>${absoluteUrl(path)}</loc>${date}</url>`
 }
 
-/** Every indexable page: the section pages, the podcast questions, then each book and article. */
+/**
+ * Every indexable page: the section pages, the podcast questions, then each book and article.
+ * An article's lastmod is its publish date, not `_updatedAt`: the Blogger import touched
+ * every article on the same day, which would tell Google they all changed at once.
+ */
 async function sitemap() {
   const { posts, books } = await getSitemapEntries()
   const urls = [
-    entry('/', posts[0]?._updatedAt),
+    entry('/', posts[0]?.publishedAt),
     entry(NAV_URLS.about),
     entry(NAV_URLS.books),
-    entry(NAV_URLS.blog, posts[0]?._updatedAt),
+    entry(NAV_URLS.blog, posts[0]?.publishedAt),
     entry(NAV_URLS.videos, playlists.fetchedAt),
     entry(NAV_URLS.questions, podcast.fetchedAt),
     entry(QUESTIONS_LIST_URL),
     ...QUESTIONS.map((q) => entry(questionPath(q.number))),
     ...books.map((b) => entry(`/books/${b.slug}`, b._updatedAt)),
-    ...posts.map((p) => entry(`/blog/${p.slug}`, p._updatedAt)),
+    ...posts.map((p) => entry(`/blog/${p.slug}`, p.publishedAt)),
   ]
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
