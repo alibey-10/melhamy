@@ -1,26 +1,32 @@
 /**
- * Rebuilds `src/content/questions/index.json` from the question files next to it
- * (`001.json`, `002.json`, …): each question's number, episode, video, start time,
- * axis, question and short answer, in order.
+ * Rebuilds the `index.json` of each written-up series, `src/content/questions` and
+ * `src/content/sira`, from the numbered files next to it (`001.json`, `002.json`, …):
+ * everything but the long text, in order.
  *
  *   vp run questions-index
  */
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 
-const DIR = new URL('../src/content/questions/', import.meta.url)
-const FIELDS = ['number', 'episode', 'videoId', 'start', 'axis', 'question', 'summary'] as const
+const SERIES = {
+  questions: ['number', 'episode', 'videoId', 'start', 'axis', 'question', 'summary'],
+  sira: ['number', 'videoId', 'start', 'question', 'summary'],
+}
 
-const names = (await readdir(DIR)).filter((n) => /^\d{3}\.json$/.test(n)).sort()
-const questions = await Promise.all(
-  names.map(async (name) => {
-    const q = JSON.parse(await readFile(new URL(name, DIR), 'utf8'))
-    if (`${String(q.number).padStart(3, '0')}.json` !== name) {
-      throw new Error(`${name} holds question ${q.number}; rename the file to match`)
-    }
-    for (const f of FIELDS) if (q[f] === undefined) throw new Error(`${name} is missing "${f}"`)
-    return Object.fromEntries(FIELDS.map((f) => [f, q[f]]))
-  }),
-)
-
-await writeFile(new URL('index.json', DIR), `${JSON.stringify(questions, null, 2)}\n`)
-console.log(`Indexed ${questions.length} questions`)
+for (const [series, fields] of Object.entries(SERIES)) {
+  const dir = new URL(`../src/content/${series}/`, import.meta.url)
+  const names = (await readdir(dir)).filter((n) => /^\d{3}\.json$/.test(n)).sort()
+  const entries = await Promise.all(
+    names.map(async (name) => {
+      const q = JSON.parse(await readFile(new URL(name, dir), 'utf8'))
+      if (`${String(q.number).padStart(3, '0')}.json` !== name) {
+        throw new Error(`${series}/${name} holds number ${q.number}; rename the file to match`)
+      }
+      for (const f of fields) {
+        if (q[f] === undefined) throw new Error(`${series}/${name} is missing "${f}"`)
+      }
+      return Object.fromEntries(fields.map((f) => [f, q[f]]))
+    }),
+  )
+  await writeFile(new URL('index.json', dir), `${JSON.stringify(entries, null, 2)}\n`)
+  console.log(`Indexed ${entries.length} in ${series}`)
+}
