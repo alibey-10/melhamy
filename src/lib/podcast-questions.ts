@@ -21,13 +21,16 @@ export type QuestionSummary = {
   summary: string
 }
 
-/** A question's full write-up. Text in `sections` may mark **bold** spans (see `RichText`). */
-export type Question = QuestionSummary & {
+/** The long part of a write-up. Text in `sections` may mark **bold** spans (see `RichText`). */
+export type WriteUpBody = {
   sections: { heading: string; points: string[] }[]
   takeaways: string[]
   books: { title: string; author: string; note?: string }[]
   citations: { text: string; source: string }[]
 }
+
+/** A question's full write-up. */
+export type Question = QuestionSummary & WriteUpBody
 
 export const QUESTIONS: readonly QuestionSummary[] = [...index].sort((a, b) => a.number - b.number)
 

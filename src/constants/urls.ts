@@ -19,6 +19,7 @@ export const NAV_URLS = {
   blog: '/blog',
   videos: '/videos',
   questions: '/questions',
+  sira: '/sira',
   about: '/about',
 } as const
 
@@ -29,6 +30,15 @@ export const QUESTIONS_LIST_URL = `${NAV_URLS.questions}/list`
 export function questionPath(number: number) {
   return `${NAV_URLS.questions}/${number}`
 }
+
+/** One written-up «السيرة النبوية» lesson's page. */
+export function siraPath(number: number) {
+  return `${NAV_URLS.sira}/${number}`
+}
+
+/** The «السيرة النبوية» series on YouTube. */
+export const SIRA_PLAYLIST_URL =
+  'https://www.youtube.com/playlist?list=PLnpknmCXt_N5X7DKYKcYk5EkyW0-wmyJ0'
 
 export const SOCIAL_URLS = {
   youtube: 'https://www.youtube.com/@melhamy',
@@ -47,7 +57,14 @@ export type NavKey = keyof typeof NAV_URLS
 export type SocialKey = keyof typeof SOCIAL_URLS
 
 /** Display order of the navigation links in the header and footer. */
-export const NAV_ORDER: readonly NavKey[] = ['books', 'blog', 'videos', 'questions', 'about']
+export const NAV_ORDER: readonly NavKey[] = [
+  'books',
+  'blog',
+  'videos',
+  'questions',
+  'sira',
+  'about',
+]
 
 /** The X account, for `twitter:site` on social cards. */
 export const X_HANDLE = '@melhamy'
