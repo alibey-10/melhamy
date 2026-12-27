@@ -10,6 +10,8 @@ import {
   DrawerTrigger,
 } from '@ui-sdk/react/drawer'
 
+import { ScrollArea } from '@/components/ui/scroll-area'
+
 /**
  * A written-up series' contents: a sticky sidebar on wide screens, a bottom sheet opened
  * from a bar under the header on narrow ones. `children` renders the list; in the sheet it
@@ -33,12 +35,13 @@ export function SeriesNav({
   return (
     <>
       <aside className="hidden lg:block">
-        <nav
-          aria-label={title}
-          className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-4"
-        >
-          <h2 className="mb-3 font-heading text-lg font-semibold text-primary">{title}</h2>
-          {children()}
+        <nav aria-label={title} className="sticky top-24">
+          <ScrollArea className="max-h-[calc(100dvh-7rem)]">
+            <div className="pb-4">
+              <h2 className="mb-3 font-heading text-lg font-semibold text-primary">{title}</h2>
+              {children()}
+            </div>
+          </ScrollArea>
         </nav>
       </aside>
 
@@ -71,11 +74,12 @@ export function SeriesNav({
             <DrawerTitle className="px-5 pt-4 pb-2 font-heading text-lg font-semibold text-primary">
               {title}
             </DrawerTitle>
-            <nav
-              aria-label={title}
-              className="min-h-0 flex-1 overflow-y-auto px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
-            >
-              {children(() => setOpen(false))}
+            <nav aria-label={title} className="flex min-h-0 flex-1 flex-col">
+              <ScrollArea className="min-h-0 flex-1">
+                <div className="px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+                  {children(() => setOpen(false))}
+                </div>
+              </ScrollArea>
             </nav>
           </DrawerContent>
         </Drawer>

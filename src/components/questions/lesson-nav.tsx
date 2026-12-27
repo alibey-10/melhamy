@@ -16,7 +16,7 @@ export function LessonNav({ lesson }: { lesson: number }) {
       current={LESSONS.find((l) => l.number === lesson)?.question}
     >
       {(onNavigate) => (
-        <ol className="flex flex-col gap-0.5">
+        <ol className="flex flex-col gap-3">
           {LESSONS.map((l) => (
             <li key={l.number}>
               <SeriesNavLink
