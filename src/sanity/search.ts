@@ -1,8 +1,12 @@
 import { createServerFn } from '@tanstack/react-start'
 
+import { extractSnippet } from '@/lib/arabic-search'
+import type { QuestionHit, SiraHit } from '@/lib/series-search'
 import type { BookSummary } from './books'
 import { sanityClient } from './client'
 import type { PostSummary } from './posts'
+
+export type { QuestionHit, SiraHit }
 
 /** Results fetched per kind on each request; "show more" fetches the next page. */
 export const SEARCH_PAGE_SIZE = 20
@@ -10,10 +14,7 @@ export const SEARCH_PAGE_SIZE = 20
 /** Longest query accepted, so a pasted essay can't become a huge GROQ pattern. */
 const MAX_QUERY_LENGTH = 100
 
-/** Characters of matched text shown under each result. */
-const SNIPPET_LENGTH = 160
-
-export type SearchKind = 'books' | 'posts'
+export type SearchKind = 'books' | 'posts' | 'questions' | 'sira'
 
 /** `snippet` is the passage the query matched, or the start of the description. */
 export type BookHit = BookSummary & { snippet?: string }
@@ -24,12 +25,14 @@ export type PostHit = Pick<PostSummary, '_id' | 'title' | 'slug' | 'publishedAt'
 export type SearchResults = {
   books: BookHit[]
   posts: PostHit[]
+  questions: QuestionHit[]
+  sira: SiraHit[]
   totals: Record<SearchKind, number>
 }
 
 export type SearchInput = {
   query: string
-  /** Fetch only this kind, starting at `offset`; omit for the first page of both. */
+  /** Fetch only this kind, starting at `offset`; omit for the first page of all kinds. */
   kind?: SearchKind
   offset?: number
 }
@@ -71,58 +74,50 @@ export function toWords(query: string) {
     .filter(Boolean)
 }
 
-/** Text around the first word found in `text`, or `undefined` if none is in it. */
-function around(text: string | undefined, words: string[]) {
-  if (!text) return undefined
-  // Flatten first so the match index lines up with what `clip` slices.
-  const flat = text.replace(/\s+/g, ' ').trim()
-  const hits = words.map((w) => flat.indexOf(w)).filter((i) => i >= 0)
-  if (hits.length === 0) return undefined
-  return clip(flat, Math.max(0, Math.min(...hits) - 40))
-}
-
-/** About `SNIPPET_LENGTH` characters from `start`, cut at word boundaries. */
-function clip(text: string, start = 0) {
-  const flat = text.replace(/\s+/g, ' ').trim()
-  let from = start > 0 ? flat.indexOf(' ', start) + 1 : 0
-  if (from <= 0 || from >= flat.length) from = start
-  let to = flat.lastIndexOf(' ', from + SNIPPET_LENGTH)
-  if (to <= from || flat.length <= from + SNIPPET_LENGTH) to = flat.length
-  return `${from > 0 ? '… ' : ''}${flat.slice(from, to)}${to < flat.length ? ' …' : ''}`
-}
-
-/** Prefer the passage that matched; fall back to the first non-empty text. */
-function snippet(words: string[], ...texts: (string | undefined)[]) {
-  for (const text of texts) {
-    const found = around(text, words)
-    if (found) return found
-  }
-  const first = texts.find((text) => text?.trim())
-  return first ? clip(first) : undefined
-}
-
 function toBookHit(words: string[], { subtitle, description, ...book }: RawBook): BookHit {
-  return { ...book, snippet: snippet(words, description, subtitle) }
+  return { ...book, snippet: extractSnippet(words, [description, subtitle]) }
 }
 
 function toPostHit(words: string[], { excerpt, text, ...post }: RawPost): PostHit {
-  return { ...post, snippet: snippet(words, excerpt, text) }
+  return { ...post, snippet: extractSnippet(words, [excerpt, text]) }
+}
+
+function emptyTotals(): Record<SearchKind, number> {
+  return { books: 0, posts: 0, questions: 0, sira: 0 }
+}
+
+function parseKind(kind: unknown): SearchKind | undefined {
+  return kind === 'books' || kind === 'posts' || kind === 'questions' || kind === 'sira'
+    ? kind
+    : undefined
 }
 
 /**
- * Books and articles matching every word of the query (each as a prefix, so
- * "تاريخ الأند" finds "تاريخ الأندلس"), best matches first. Runs on the server.
+ * Books and articles (full text) plus written-up podcast questions and Sira lessons
+ * (titles only) matching every word of the query, best matches first. Runs on the server.
  */
 export const searchContent = createServerFn({ method: 'GET' })
   .validator((input: SearchInput) => ({
     query: String(input.query),
-    kind: input.kind === 'books' || input.kind === 'posts' ? input.kind : undefined,
+    kind: parseKind(input.kind),
     offset: Math.max(0, Math.floor(Number(input.offset) || 0)),
   }))
   .handler(async ({ data: { query, kind, offset } }): Promise<SearchResults> => {
     const words = toWords(query)
-    const totals = { books: 0, posts: 0 }
-    if (words.length === 0) return { books: [], posts: [], totals }
+    const totals = emptyTotals()
+    if (words.length === 0) {
+      return { books: [], posts: [], questions: [], sira: [], totals }
+    }
+
+    if (kind === 'questions' || kind === 'sira') {
+      const { searchSeriesKind } = await import('@/lib/series-search')
+      if (kind === 'questions') {
+        const page = searchSeriesKind('questions', words, offset, SEARCH_PAGE_SIZE)
+        return { books: [], posts: [], questions: page.items, sira: [], totals }
+      }
+      const page = searchSeriesKind('sira', words, offset, SEARCH_PAGE_SIZE)
+      return { books: [], posts: [], questions: [], sira: page.items, totals }
+    }
 
     const params = {
       terms: words.map((word) => `${word}*`),
@@ -130,25 +125,47 @@ export const searchContent = createServerFn({ method: 'GET' })
       end: offset + SEARCH_PAGE_SIZE,
     }
 
-    if (kind) {
+    if (kind === 'books' || kind === 'posts') {
       // The client already has the totals from the first page.
       const rows = await sanityClient.fetch<(RawBook | RawPost)[]>(
         kind === 'books' ? BOOKS : POSTS,
         params,
       )
       return kind === 'books'
-        ? { books: (rows as RawBook[]).map((b) => toBookHit(words, b)), posts: [], totals }
-        : { books: [], posts: (rows as RawPost[]).map((p) => toPostHit(words, p)), totals }
+        ? {
+            books: (rows as RawBook[]).map((b) => toBookHit(words, b)),
+            posts: [],
+            questions: [],
+            sira: [],
+            totals,
+          }
+        : {
+            books: [],
+            posts: (rows as RawPost[]).map((p) => toPostHit(words, p)),
+            questions: [],
+            sira: [],
+            totals,
+          }
     }
 
-    const raw = await sanityClient.fetch<{
-      books: RawBook[]
-      posts: RawPost[]
-      totals: SearchResults['totals']
-    }>(FIRST_PAGE_QUERY, params)
+    const [raw, series] = await Promise.all([
+      sanityClient.fetch<{
+        books: RawBook[]
+        posts: RawPost[]
+        totals: { books: number; posts: number }
+      }>(FIRST_PAGE_QUERY, params),
+      import('@/lib/series-search').then((m) => m.searchAllSeries(words, offset, SEARCH_PAGE_SIZE)),
+    ])
     return {
       books: raw.books.map((b) => toBookHit(words, b)),
       posts: raw.posts.map((p) => toPostHit(words, p)),
-      totals: raw.totals,
+      questions: series.questions,
+      sira: series.sira,
+      totals: {
+        books: raw.totals.books,
+        posts: raw.totals.posts,
+        questions: series.totals.questions,
+        sira: series.totals.sira,
+      },
     }
   })

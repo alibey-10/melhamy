@@ -14,23 +14,37 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandSeparator,
 } from '@/components/ui/command'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { content } from '@/content'
+import { highlightPattern } from '@/lib/arabic-search'
 import { fill, formatDate } from '@/lib/format'
-import { type SearchKind, type SearchResults, searchContent } from '@/sanity/search'
+import { type SearchKind, type SearchResults, searchContent, toWords } from '@/sanity/search'
 
 const t = content.search
+
+type SearchTab = 'books' | 'posts' | 'videos'
+
+const TAB_ORDER: readonly SearchTab[] = ['books', 'posts', 'videos']
 
 /** Wait this long after the last keystroke before querying. */
 const DEBOUNCE_MS = 250
 
-/** Header search button plus a ⌘K / Ctrl+K palette with books and articles in separate tabs. */
+function tabHits(results: SearchResults, tab: SearchTab): number {
+  return tab === 'videos' ? results.questions.length + results.sira.length : results[tab].length
+}
+
+function tabTotal(results: SearchResults, tab: SearchTab): number {
+  return tab === 'videos' ? results.totals.questions + results.totals.sira : results.totals[tab]
+}
+
+/** Header search button plus a ⌘K / Ctrl+K palette across books, articles, and video series. */
 export function SearchCommand() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [tab, setTab] = useState<SearchKind>('books')
+  const [tab, setTab] = useState<SearchTab>('books')
   const [results, setResults] = useState<SearchResults | null>(null)
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState<SearchKind | null>(null)
@@ -69,11 +83,12 @@ export function SearchCommand() {
         setResultsQuery(trimmed)
         setResults(next)
         setFailed(false)
-        // Show the tab that has something rather than an empty one.
-        setTab((current) => {
-          const other = current === 'books' ? 'posts' : 'books'
-          return next[current].length === 0 && next[other].length > 0 ? other : current
-        })
+        // Show the first tab with matches rather than leaving the user on an empty one.
+        setTab((current) =>
+          tabHits(next, current) === 0
+            ? (TAB_ORDER.find((candidate) => tabHits(next, candidate) > 0) ?? current)
+            : current,
+        )
       } catch {
         if (id === requestId.current) setFailed(true)
       } finally {
@@ -92,13 +107,19 @@ export function SearchCommand() {
         data: { query: resultsQuery, kind, offset: results[kind].length },
       })
       if (id !== requestId.current) return
-      setResults((current) =>
-        current
-          ? kind === 'books'
-            ? { ...current, books: [...current.books, ...page.books] }
-            : { ...current, posts: [...current.posts, ...page.posts] }
-          : current,
-      )
+      setResults((current) => {
+        if (!current) return current
+        switch (kind) {
+          case 'books':
+            return { ...current, books: [...current.books, ...page.books] }
+          case 'posts':
+            return { ...current, posts: [...current.posts, ...page.posts] }
+          case 'questions':
+            return { ...current, questions: [...current.questions, ...page.questions] }
+          case 'sira':
+            return { ...current, sira: [...current.sira, ...page.sira] }
+        }
+      })
     } catch {
       // Leave the item in place so the reader can try again.
     } finally {
@@ -106,17 +127,33 @@ export function SearchCommand() {
     }
   }
 
-  function go(to: '/books/$slug' | '/blog/$slug', slug: string) {
+  function closeAndReset() {
     setOpen(false)
     setQuery('')
+  }
+
+  function go(to: '/books/$slug' | '/blog/$slug', slug: string) {
+    closeAndReset()
     void navigate({ to, params: { slug } })
   }
 
-  function emptyText(kind: SearchKind) {
+  function goSeries(to: '/questions/$number' | '/sira/$number', number: number) {
+    closeAndReset()
+    void navigate({ to, params: { number: String(number) } })
+  }
+
+  function emptyText(currentTab: SearchTab) {
     if (!query.trim()) return t.hint
     if (loading) return t.loading
     if (failed) return t.error
-    return kind === 'books' ? t.noBooks : t.noPosts
+    switch (currentTab) {
+      case 'books':
+        return t.noBooks
+      case 'posts':
+        return t.noPosts
+      case 'videos':
+        return t.noVideos
+    }
   }
 
   function moreItem(kind: SearchKind) {
@@ -138,7 +175,7 @@ export function SearchCommand() {
     )
   }
 
-  const words = resultsQuery.split(/\s+/).filter(Boolean)
+  const words = toWords(resultsQuery)
 
   return (
     <>
@@ -162,17 +199,17 @@ export function SearchCommand() {
       >
         <Command shouldFilter={false}>
           <CommandInput placeholder={t.placeholder} value={query} onValueChange={setQuery} />
-          <Tabs value={tab} onValueChange={(value) => setTab(value as SearchKind)}>
+          <Tabs value={tab} onValueChange={(value) => setTab(value as SearchTab)}>
             <div className="px-1 pt-2">
               <TabsList className="w-full">
-                <TabsTrigger value="books">
-                  {t.books}
-                  {results ? <Badge variant="secondary">{results.totals.books}</Badge> : null}
-                </TabsTrigger>
-                <TabsTrigger value="posts">
-                  {t.posts}
-                  {results ? <Badge variant="secondary">{results.totals.posts}</Badge> : null}
-                </TabsTrigger>
+                {TAB_ORDER.map((candidate) => (
+                  <TabsTrigger key={candidate} value={candidate}>
+                    {t[candidate]}
+                    {results ? (
+                      <Badge variant="secondary">{tabTotal(results, candidate)}</Badge>
+                    ) : null}
+                  </TabsTrigger>
+                ))}
               </TabsList>
             </div>
 
@@ -232,6 +269,72 @@ export function SearchCommand() {
                   </CommandGroup>
                 ) : null}
               </TabsContent>
+
+              <TabsContent value="videos">
+                {results?.questions.length ? (
+                  <CommandGroup heading={content.questions.title}>
+                    {results.questions.map((question) => (
+                      <CommandItem
+                        key={question.number}
+                        value={`question-${question.number}`}
+                        onSelect={() => goSeries('/questions/$number', question.number)}
+                        className="items-start"
+                      >
+                        <span
+                          aria-hidden
+                          className="w-8 shrink-0 pt-0.5 text-center font-heading text-base font-semibold text-copper tabular-nums"
+                        >
+                          {question.number}
+                        </span>
+                        <div className="flex min-w-0 flex-col gap-1">
+                          <span className="line-clamp-2 font-medium leading-snug">
+                            <span className="sr-only">
+                              {fill(content.questions.questionLabel, { number: question.number })}
+                              :{' '}
+                            </span>
+                            <HighlightText text={question.question} words={words} />
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {fill(content.questions.questionAxis, { axis: question.axis })}
+                          </span>
+                        </div>
+                      </CommandItem>
+                    ))}
+                    {moreItem('questions')}
+                  </CommandGroup>
+                ) : null}
+
+                {results?.questions.length && results?.sira.length ? <CommandSeparator /> : null}
+
+                {results?.sira.length ? (
+                  <CommandGroup heading={content.sira.title}>
+                    {results.sira.map((lesson) => (
+                      <CommandItem
+                        key={lesson.number}
+                        value={`sira-${lesson.number}`}
+                        onSelect={() => goSeries('/sira/$number', lesson.number)}
+                        className="items-start"
+                      >
+                        <span
+                          aria-hidden
+                          className="w-8 shrink-0 pt-0.5 text-center font-heading text-base font-semibold text-copper tabular-nums"
+                        >
+                          {lesson.number}
+                        </span>
+                        <div className="flex min-w-0 flex-col gap-1">
+                          <span className="line-clamp-2 font-medium leading-snug">
+                            <span className="sr-only">
+                              {fill(content.sira.lessonLabel, { number: lesson.number })}:{' '}
+                            </span>
+                            <HighlightText text={lesson.question} words={words} />
+                          </span>
+                        </div>
+                      </CommandItem>
+                    ))}
+                    {moreItem('sira')}
+                  </CommandGroup>
+                ) : null}
+              </TabsContent>
             </CommandList>
           </Tabs>
         </Command>
@@ -240,14 +343,12 @@ export function SearchCommand() {
   )
 }
 
-/** Two lines of matched text with the searched words emphasised. */
-function Snippet({ text, words }: { text: string; words: string[] }) {
-  const pattern = words.length
-    ? new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`)
-    : null
+/** Text with the searched words emphasised. */
+export function HighlightText({ text, words }: { text: string; words: string[] }) {
+  const pattern = highlightPattern(words)
   const parts = pattern ? text.split(pattern) : [text]
   return (
-    <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+    <>
       {parts.map((part, i) =>
         // `split` with a capture group puts the matches at odd indexes.
         i % 2 === 1 ? (
@@ -258,6 +359,15 @@ function Snippet({ text, words }: { text: string; words: string[] }) {
           part
         ),
       )}
+    </>
+  )
+}
+
+/** Two lines of matched text with the searched words emphasised. */
+export function Snippet({ text, words }: { text: string; words: string[] }) {
+  return (
+    <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+      <HighlightText text={text} words={words} />
     </p>
   )
 }
