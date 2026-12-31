@@ -3,7 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, Menu01Icon } from '@hugeicons/core-free-icons'
 
 import { SearchCommand } from '@/components/search/search-command'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { HOME_URL, NAV_ORDER, NAV_URLS } from '@/constants/urls'
 import { content } from '@/content'
@@ -62,7 +62,6 @@ export function SiteHeader() {
             onClick={toggleTheme}
             title={header.toggleTheme}
             aria-label={header.toggleTheme}
-            className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'text-lg' })}
           />
 
           <Button

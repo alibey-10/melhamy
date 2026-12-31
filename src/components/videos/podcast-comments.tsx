@@ -30,7 +30,7 @@ export function PodcastComments() {
                   href={`https://www.youtube.com/watch?v=${c.video}&lc=${c.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-primary hover:underline"
+                  className="link-hover hover:text-primary"
                 >
                   {fill(t.commentEpisode, { number: c.episode })}
                 </a>

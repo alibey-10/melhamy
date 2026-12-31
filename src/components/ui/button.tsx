@@ -7,23 +7,24 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/80',
+        default:
+          'border-0 bg-primary text-primary-foreground shadow-btn-primary hover:not-aria-[haspopup]:-translate-y-0.5 hover:bg-[color-mix(in_oklch,var(--primary),var(--primary-foreground)_8%)] hover:shadow-btn-primary-hover active:shadow-btn-primary-active dark:hover:bg-[color-mix(in_oklch,var(--primary),var(--foreground)_10%)]',
         outline:
-          'border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+          'border-input bg-linear-to-b from-card to-[color-mix(in_oklch,var(--card)_45%,var(--secondary))] text-foreground shadow-btn-outline hover:not-aria-[haspopup]:-translate-y-0.5 hover:border-[color-mix(in_oklch,var(--input),var(--foreground)_14%)] hover:from-card hover:to-secondary hover:shadow-btn-outline-hover active:shadow-btn-outline-active aria-expanded:bg-secondary aria-expanded:text-foreground dark:from-[color-mix(in_oklch,var(--secondary)_80%,var(--card))] dark:to-card dark:hover:border-[color-mix(in_oklch,var(--input),var(--foreground)_16%)] dark:hover:from-[color-mix(in_oklch,var(--secondary),var(--foreground)_6%)] dark:hover:to-secondary',
         secondary:
-          'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
+          'border-border/70 bg-secondary text-secondary-foreground shadow-btn-outline hover:not-aria-[haspopup]:-translate-y-0.5 hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] hover:shadow-btn-outline-hover active:shadow-btn-outline-active aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
         ghost:
-          'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
+          'border-0 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
         destructive:
-          'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
-        link: 'text-primary underline-offset-4 hover:underline',
+          'border-destructive/20 bg-destructive/10 text-destructive shadow-btn-outline hover:not-aria-[haspopup]:-translate-y-0.5 hover:bg-destructive/20 hover:shadow-btn-outline-hover active:shadow-btn-outline-active focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
+        link: 'link-hover text-primary',
       },
       size: {
         default:
-          'h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+          'h-8 gap-1.5 px-3 has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5',
         xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: 'h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        lg: 'h-10 gap-2 px-4 has-data-[icon=inline-end]:pe-3.5 has-data-[icon=inline-start]:ps-3.5',
         icon: 'size-8',
         'icon-xs':
           "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
