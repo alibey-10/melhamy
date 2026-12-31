@@ -43,6 +43,7 @@ export function Book3D({
   tilt = true,
   binding,
   inside,
+  openOnHover = false,
   open,
   defaultOpen,
   onOpenChange,
@@ -68,8 +69,10 @@ export function Book3D({
   tilt?: boolean
   /** Which edge the spine is on. Defaults to the page's direction. */
   binding?: 'left' | 'right'
-  /** The first page, shown when the cover opens. Makes the book a toggle. */
+  /** The first page, shown when the cover opens. Makes the book a toggle unless `openOnHover` is set. */
   inside?: ReactNode
+  /** Opens the cover on hover or focus-within without rendering a nested toggle button. */
+  openOnHover?: boolean
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -77,12 +80,13 @@ export function Book3D({
   style?: CSSProperties
 }) {
   const { hover } = usePreference(pointerKind)
-  const tilting = tilt && hover === 'hover'
+  const tilting = tilt && !openOnHover && hover === 'hover'
 
   const root = {
     'data-book-3d': '',
     'data-tone': tone,
     'data-binding': binding,
+    'data-open-hover': openOnHover ? '' : undefined,
     className,
     style: {
       '--book-w': `${width}px`,
@@ -127,7 +131,7 @@ export function Book3D({
     </>
   )
 
-  if (inside == null) {
+  if (inside == null || openOnHover) {
     return <span {...root}>{book}</span>
   }
 

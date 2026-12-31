@@ -28,14 +28,14 @@ export type BookSummary = {
   _id: string
   title: string
   subtitle?: string
+  description?: string
+  publishedYear?: number
   slug: string
   cover?: BookCover
 }
 
 /** Everything the book page shows, including the downloadable files. */
 export type Book = BookSummary & {
-  description?: string
-  publishedYear?: number
   publisher?: string
   youtubeUrl?: string
   editions: BookEdition[]
@@ -43,7 +43,7 @@ export type Book = BookSummary & {
 
 // Featured books come first, then the rest by title.
 const BOOKS_QUERY = `*[_type == "book" && defined(slug.current) && count(editions) > 0] | order(coalesce(featured, false) desc, title asc) {
-  _id, title, subtitle, "slug": slug.current, cover
+  _id, title, subtitle, description, publishedYear, "slug": slug.current, cover
 }`
 
 const BOOK_QUERY = `*[_type == "book" && slug.current == $slug && count(editions) > 0][0] {

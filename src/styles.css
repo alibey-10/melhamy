@@ -8,6 +8,7 @@
 @import '@fontsource-variable/el-messiri';
 @import '@fontsource-variable/markazi-text';
 @import './components/books/book-3d.css';
+@import './components/books/book-shelves.css';
 
 @custom-variant dark (&:is(.dark *));
 
