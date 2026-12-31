@@ -50,6 +50,15 @@
   --open: 1;
 }
 
+@media (hover: hover) and (pointer: fine) and (min-width: 640px) {
+  a:hover > [data-book-3d][data-open-hover],
+  [data-book-3d][data-open-hover]:hover,
+  a:focus-visible > [data-book-3d][data-open-hover],
+  [data-book-3d][data-open-hover]:focus-within {
+    --open: 1;
+  }
+}
+
 [data-book-3d]:focus-visible {
   outline: 3px solid color-mix(in oklab, var(--ring) 70%, transparent);
   outline-offset: 8px;
