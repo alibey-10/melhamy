@@ -3,6 +3,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
 import { NewTwitterIcon, TelegramIcon, YoutubeIcon } from '@hugeicons/core-free-icons'
 
 import { BookGrid } from '@/components/books/book-grid'
+import { Button } from '@/components/ui/button'
 import { SOCIAL_URLS } from '@/constants/urls'
 import { content } from '@/content'
 import { fill } from '@/lib/format'
@@ -107,15 +108,20 @@ function AboutPage() {
         <ul className="flex flex-wrap gap-3">
           {CHANNELS.map(({ key, icon }) => (
             <li key={key}>
-              <a
-                href={SOCIAL_URLS[key]}
-                target="_blank"
-                rel="noopener noreferrer me"
-                className="inline-flex items-center gap-2 rounded-lg border bg-background px-4 py-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              <Button
+                variant="outline"
+                size="lg"
+                nativeButton={false}
+                render={<a href={SOCIAL_URLS[key]} target="_blank" rel="noopener noreferrer me" />}
               >
-                <HugeiconsIcon icon={icon} className="size-5" />
+                <HugeiconsIcon
+                  icon={icon}
+                  className="size-5"
+                  data-icon="inline-start"
+                  aria-hidden="true"
+                />
                 {content.social[key]}
-              </a>
+              </Button>
             </li>
           ))}
         </ul>

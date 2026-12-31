@@ -8,6 +8,7 @@ import {
   YoutubeIcon,
 } from '@hugeicons/core-free-icons'
 
+import { Button } from '@/components/ui/button'
 import {
   FEEDBACK_URL,
   NAV_ORDER,
@@ -44,7 +45,7 @@ export function SiteFooter() {
               href={FEEDBACK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-foreground underline decoration-copper underline-offset-4 hover:text-copper"
+              className="link-inline font-medium text-foreground hover:text-primary"
             >
               {footer.aiNoteLink}
             </a>
@@ -80,28 +81,30 @@ export function SiteFooter() {
             <ul className="flex gap-2">
               {SOCIAL_ORDER.map((key) => (
                 <li key={key}>
-                  <a
-                    href={SOCIAL_URLS[key]}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Button
+                    variant="outline"
+                    size="icon-lg"
+                    className="size-10"
+                    nativeButton={false}
                     aria-label={social[key]}
                     title={social[key]}
-                    className="inline-flex size-10 items-center justify-center rounded-lg border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    render={<a href={SOCIAL_URLS[key]} target="_blank" rel="noopener noreferrer" />}
                   >
-                    <HugeiconsIcon icon={SOCIAL_ICONS[key]} className="size-5" />
-                  </a>
+                    <HugeiconsIcon icon={SOCIAL_ICONS[key]} className="size-5" aria-hidden="true" />
+                  </Button>
                 </li>
               ))}
             </ul>
-            <a
-              href={SUPPORT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg border bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            <Button
+              variant="outline"
+              size="lg"
+              className="mt-4"
+              nativeButton={false}
+              render={<a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" />}
             >
-              <HugeiconsIcon icon={FavouriteIcon} className="size-4" />
+              <HugeiconsIcon icon={FavouriteIcon} data-icon="inline-start" aria-hidden="true" />
               {footer.support}
-            </a>
+            </Button>
           </div>
         </div>
 

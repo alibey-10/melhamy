@@ -108,7 +108,7 @@ function QuestionPage() {
             <Link
               to="/questions/list"
               hash={axisAnchor(axis)}
-              className="hover:text-primary hover:underline"
+              className="link-hover hover:text-primary"
             >
               {fill(t.questionAxis, { axis: q.axis })}
             </Link>

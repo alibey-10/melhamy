@@ -52,10 +52,7 @@ const components: PortableTextComponents = {
       if (n === null) return <sup>{children}</sup>
       return (
         <sup id={`fnref-${n}`} className="scroll-mt-24">
-          <a
-            href={`#fn-${n}`}
-            className="px-0.5 font-semibold text-primary no-underline hover:underline"
-          >
+          <a href={`#fn-${n}`} className="link-hover px-0.5 font-semibold text-primary">
             {n}
           </a>
         </sup>
@@ -69,7 +66,7 @@ const components: PortableTextComponents = {
         <a
           href={href}
           {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-          className="text-primary underline decoration-copper/50 underline-offset-4 hover:decoration-primary"
+          className="link-inline text-primary"
         >
           {children}
         </a>
@@ -100,7 +97,7 @@ export function PostFootnotes({ value }: { value: TextBlock[] }) {
             <a
               href={`#fnref-${i + 1}`}
               aria-label={content.blog.backToReference}
-              className="shrink-0 font-semibold text-primary tabular-nums hover:underline"
+              className="link-hover shrink-0 font-semibold text-primary tabular-nums"
             >
               {i + 1}.
             </a>

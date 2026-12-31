@@ -4,6 +4,7 @@ import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
 
 import { BookCarousel } from '@/components/books/book-carousel'
 import { PostList } from '@/components/blog/post-list'
+import { Button } from '@/components/ui/button'
 import { content } from '@/content'
 import { personLd, seo, websiteLd } from '@/lib/seo'
 import { getBooks } from '@/sanity/books'
@@ -47,9 +48,9 @@ function Home() {
           <p className="max-w-2xl text-lg leading-loose text-muted-foreground">
             {content.site.tagline}
           </p>
-          <Link to="/about" className="w-fit text-primary underline-offset-4 hover:underline">
+          <Button size="lg" className="w-fit" nativeButton={false} render={<Link to="/about" />}>
             {t.about}
-          </Link>
+          </Button>
         </div>
       </header>
 
@@ -86,17 +87,14 @@ function SectionHeading({
   more: string
 }) {
   return (
-    <div className="mb-8 flex items-baseline justify-between gap-4 border-b border-border pb-3">
+    <div className="mb-8 flex items-center justify-between gap-4 border-b border-border pb-3">
       <h2 id={id} className="text-2xl font-semibold">
         {title}
       </h2>
-      <Link
-        to={to}
-        className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
-      >
+      <Button variant="outline" nativeButton={false} render={<Link to={to} />}>
         {more}
-        <HugeiconsIcon icon={ArrowLeft01Icon} className="size-4" />
-      </Link>
+        <HugeiconsIcon icon={ArrowLeft01Icon} data-icon="inline-end" aria-hidden="true" />
+      </Button>
     </div>
   )
 }

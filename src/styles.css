@@ -56,6 +56,30 @@
   --sidebar-accent-foreground: #262321;
   --sidebar-border: #dddad5;
   --sidebar-ring: #8b6a3c;
+  --btn-primary-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--primary-foreground) 18%, transparent),
+    inset 0 -1px 0 color-mix(in oklch, var(--foreground) 22%, transparent),
+    0 1px 2px color-mix(in oklch, var(--primary) 16%, transparent),
+    0 4px 10px -4px color-mix(in oklch, var(--primary) 22%, transparent);
+  --btn-primary-shadow-hover:
+    inset 0 1px 0 color-mix(in oklch, var(--primary-foreground) 22%, transparent),
+    inset 0 -1px 0 color-mix(in oklch, var(--foreground) 22%, transparent),
+    0 2px 4px color-mix(in oklch, var(--primary) 18%, transparent),
+    0 7px 14px -4px color-mix(in oklch, var(--primary) 26%, transparent);
+  --btn-primary-shadow-active:
+    inset 0 1px 2px color-mix(in oklch, var(--foreground) 28%, transparent),
+    0 1px 2px color-mix(in oklch, var(--primary) 14%, transparent);
+  --btn-outline-shadow:
+    inset 0 1px 0 #ffffff, inset 0 -1.5px 0 color-mix(in oklch, var(--foreground) 10%, transparent),
+    0 1px 2px color-mix(in oklch, var(--foreground) 10%, transparent),
+    0 4px 10px -3px color-mix(in oklch, var(--foreground) 13%, transparent);
+  --btn-outline-shadow-hover:
+    inset 0 1px 0 #ffffff, inset 0 -1.5px 0 color-mix(in oklch, var(--foreground) 12%, transparent),
+    0 2px 4px color-mix(in oklch, var(--foreground) 12%, transparent),
+    0 7px 14px -4px color-mix(in oklch, var(--foreground) 16%, transparent);
+  --btn-outline-shadow-active:
+    inset 0 1px 2px color-mix(in oklch, var(--foreground) 15%, transparent),
+    0 1px 1px color-mix(in oklch, var(--foreground) 6%, transparent);
 }
 
 .dark {
@@ -93,6 +117,31 @@
   --sidebar-accent-foreground: #eee8e0;
   --sidebar-border: #33302c;
   --sidebar-ring: #c9ae7e;
+  --btn-primary-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--foreground) 40%, transparent),
+    inset 0 -1px 0 color-mix(in oklch, var(--background) 28%, transparent),
+    0 1px 2px color-mix(in oklch, var(--background) 60%, transparent),
+    0 4px 10px -4px color-mix(in oklch, var(--primary) 16%, transparent);
+  --btn-primary-shadow-hover:
+    inset 0 1px 0 color-mix(in oklch, var(--foreground) 48%, transparent),
+    inset 0 -1px 0 color-mix(in oklch, var(--background) 28%, transparent),
+    0 2px 4px color-mix(in oklch, var(--background) 65%, transparent),
+    0 7px 14px -4px color-mix(in oklch, var(--primary) 20%, transparent);
+  --btn-primary-shadow-active:
+    inset 0 1px 2px color-mix(in oklch, var(--background) 38%, transparent),
+    0 1px 2px color-mix(in oklch, var(--background) 45%, transparent);
+  --btn-outline-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--foreground) 12%, transparent),
+    inset 0 -1.5px 0 color-mix(in oklch, var(--background) 45%, transparent),
+    0 1px 2px color-mix(in oklch, var(--background) 65%, transparent),
+    0 4px 10px -3px color-mix(in oklch, var(--background) 60%, transparent);
+  --btn-outline-shadow-hover:
+    inset 0 1px 0 color-mix(in oklch, var(--foreground) 16%, transparent),
+    inset 0 -1.5px 0 color-mix(in oklch, var(--background) 50%, transparent),
+    0 2px 4px color-mix(in oklch, var(--background) 75%, transparent),
+    0 7px 14px -4px color-mix(in oklch, var(--background) 70%, transparent);
+  --btn-outline-shadow-active: inset 0 1px 2px
+    color-mix(in oklch, var(--background) 70%, transparent);
 }
 
 @theme inline {
@@ -161,6 +210,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-btn-primary: var(--btn-primary-shadow);
+  --shadow-btn-primary-hover: var(--btn-primary-shadow-hover);
+  --shadow-btn-primary-active: var(--btn-primary-shadow-active);
+  --shadow-btn-outline: var(--btn-outline-shadow);
+  --shadow-btn-outline-hover: var(--btn-outline-shadow-hover);
+  --shadow-btn-outline-active: var(--btn-outline-shadow-active);
 }
 
 @layer base {
@@ -186,6 +241,12 @@
   h4 {
     font-family: var(--font-heading);
   }
+  a,
+  button,
+  u {
+    text-underline-offset: 0.48em;
+    text-decoration-thickness: max(1.5px, 0.068em);
+  }
 }
 
 /* `CountUp` numbers stay hidden until they start counting, so the server-rendered total doesn't flash first. */
@@ -199,4 +260,52 @@
 
 [data-slot='carousel-viewport']::-webkit-scrollbar {
   display: none;
+}
+
+@utility link-hover {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.64em;
+  text-decoration-thickness: max(1.5px, 0.068em);
+  transition:
+    color 200ms ease,
+    text-decoration-color 220ms ease,
+    text-underline-offset 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover,
+  &:focus-visible {
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.48em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    text-underline-offset: 0.48em;
+    transition: none;
+  }
+}
+
+@utility link-inline {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
+  text-underline-offset: 0.48em;
+  text-decoration-thickness: max(1.5px, 0.068em);
+  transition:
+    color 200ms ease,
+    text-decoration-color 220ms ease,
+    text-underline-offset 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover,
+  &:focus-visible {
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.56em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover,
+    &:focus-visible {
+      text-underline-offset: 0.48em;
+    }
+  }
 }
