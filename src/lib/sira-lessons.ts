@@ -13,6 +13,8 @@ export type LessonSummary = {
   number: number
   videoId: string
   start: number
+  /** ISO 8601 publish timestamp from YouTube, when known. */
+  published?: string
   /** The episode's title, usually a question. */
   question: string
   /** The short summary, one paragraph. */
@@ -21,7 +23,33 @@ export type LessonSummary = {
 
 export type Lesson = LessonSummary & WriteUpBody
 
+export type SiraSort = 'oldest' | 'newest'
+export type SiraSortParam = 'newest'
+
 export const LESSONS: readonly LessonSummary[] = [...index].sort((a, b) => a.number - b.number)
+
+export function parseSiraSort(value: unknown): SiraSortParam | undefined {
+  return value === 'newest' ? 'newest' : undefined
+}
+
+function parsePublishedTime(published?: string): number | null {
+  if (!published) return null
+  const ms = Date.parse(published)
+  return Number.isFinite(ms) ? ms : null
+}
+
+/** Returns a sorted copy of `lessons` by publish date. Undated lessons go last in episode order. */
+export function sortLessons(lessons: readonly LessonSummary[], sort: SiraSort): LessonSummary[] {
+  return [...lessons].sort((a, b) => {
+    const aTime = parsePublishedTime(a.published)
+    const bTime = parsePublishedTime(b.published)
+    if (aTime === null && bTime === null) return a.number - b.number
+    if (aTime === null) return 1
+    if (bTime === null) return -1
+    if (sort === 'newest') return bTime - aTime || b.number - a.number
+    return aTime - bTime || a.number - b.number
+  })
+}
 
 /** Each lesson file, loaded on demand so a lesson page only ships its own text. */
 const files = import.meta.glob<Lesson>('/src/content/sira/[0-9][0-9][0-9].json', {

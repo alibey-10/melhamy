@@ -1,17 +1,20 @@
-import { createFileRoute, linkOptions } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { YoutubeIcon } from '@hugeicons/core-free-icons'
 
-import { WriteUpItem } from '@/components/questions/write-up-item'
+import { LessonList, LessonSortControl } from '@/components/questions/lesson-list'
 import { NAV_URLS, SIRA_PLAYLIST_URL } from '@/constants/urls'
 import { content } from '@/content'
-import { fill } from '@/lib/format'
 import { breadcrumbLd, seo } from '@/lib/seo'
-import { LESSONS } from '@/lib/sira-lessons'
+import { LESSONS, parseSiraSort, type SiraSortParam } from '@/lib/sira-lessons'
 
 const t = content.sira
 
 export const Route = createFileRoute('/sira/')({
+  validateSearch: (search: Record<string, unknown>): { sort?: SiraSortParam } => {
+    const sort = parseSiraSort(search.sort)
+    return sort ? { sort } : {}
+  },
   head: () =>
     seo({
       title: t.title,
@@ -28,15 +31,28 @@ export const Route = createFileRoute('/sira/')({
 })
 
 function SiraPage() {
+  const { sort = 'oldest' } = Route.useSearch()
+  const navigate = useNavigate({ from: Route.fullPath })
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <div className="max-w-4xl">
-        <header className="mb-10">
+        <header className="mb-8">
           <h1 className="text-3xl font-semibold text-primary sm:text-4xl">{t.title}</h1>
           <p className="mt-3 max-w-3xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
             {t.intro}
           </p>
-          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <LessonSortControl
+              sort={sort}
+              onChange={(next) =>
+                navigate({
+                  search: { sort: next === 'oldest' ? undefined : next },
+                  replace: true,
+                  resetScroll: false,
+                })
+              }
+            />
             <a
               href={SIRA_PLAYLIST_URL}
               target="_blank"
@@ -46,23 +62,10 @@ function SiraPage() {
               <HugeiconsIcon icon={YoutubeIcon} className="size-5" aria-hidden />
               {t.watchSeries}
             </a>
-            <span className="text-sm text-muted-foreground">
-              {fill(t.lessonsCount, { count: LESSONS.length })}
-            </span>
-          </p>
+          </div>
         </header>
 
-        <ol className="divide-y divide-border border-y border-border">
-          {LESSONS.map((l) => (
-            <WriteUpItem
-              key={l.number}
-              link={linkOptions({ to: '/sira/$number', params: { number: String(l.number) } })}
-              label={fill(t.lessonLabel, { number: l.number })}
-              cta={t.readLesson}
-              {...l}
-            />
-          ))}
-        </ol>
+        <LessonList lessons={LESSONS} sort={sort} />
       </div>
     </div>
   )
