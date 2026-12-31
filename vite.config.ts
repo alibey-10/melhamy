@@ -65,11 +65,21 @@ const config = defineConfig({
           cloudflare({ viteEnvironment: { name: 'ssr' } }),
           tailwindcss(),
           viteStaticCopy({
-            targets: ['cmaps', 'standard_fonts', 'wasm', 'iccs'].map((dir) => ({
-              src: `${pdfjsDir}/${dir}/*`,
-              dest: `pdfjs/${dir}`,
-              rename: { stripBase: true },
-            })),
+            targets: [
+              ...['cmaps', 'standard_fonts', 'wasm', 'iccs'].map((dir) => ({
+                src: `${pdfjsDir}/${dir}/*`,
+                dest: `pdfjs/${dir}`,
+                rename: { stripBase: true as const },
+              })),
+              {
+                src: 'src/content/podcast-episodes/[0-9][0-9]/transcript.txt',
+                dest: 'transcripts',
+                rename: (_name: string, _ext: string, fullPath: string) => ({
+                  stripBase: true as const,
+                  name: `${path.basename(path.dirname(fullPath))}.txt`,
+                }),
+              },
+            ],
           }),
           tanstackStart(),
           viteReact(),

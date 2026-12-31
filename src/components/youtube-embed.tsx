@@ -25,7 +25,7 @@ export function isYouTubeUrl(url: string) {
  * The embed URL for a YouTube video or playlist, or `null`.
  * A video inside a playlist (`watch?v=…&list=…`) starts at that video and plays the rest after it.
  */
-function youtubeEmbedSrc(url: string, autoplay = false, start?: number) {
+export function youtubeEmbedSrc(url: string, autoplay = false, start?: number) {
   if (!/(?:^|\.|\/\/)(?:youtube\.com|youtube-nocookie\.com|youtu\.be)\//.test(url)) return null
   const id = youtubeId(url)
   const list = youtubePlaylistId(url)
@@ -33,7 +33,7 @@ function youtubeEmbedSrc(url: string, autoplay = false, start?: number) {
   const params = new URLSearchParams()
   if (list) params.set('list', list)
   if (autoplay) params.set('autoplay', '1')
-  if (start) params.set('start', String(Math.floor(start)))
+  if (start !== undefined && start >= 0) params.set('start', String(Math.floor(start)))
   const query = params.size ? `?${params}` : ''
   return `https://www.youtube-nocookie.com/embed/${id ?? 'videoseries'}${query}`
 }
@@ -45,6 +45,7 @@ function youtubeEmbedSrc(url: string, autoplay = false, start?: number) {
  * `start` is where the video begins, in seconds.
  * `facade` shows the video's thumbnail and loads YouTube's player only when it is clicked,
  * for pages where the video is not the main content. It applies to single videos only.
+ * `seek` jumps to and plays a new timestamp (increment `seq` on each request).
  */
 export function YouTubeEmbed({
   url,
@@ -52,17 +53,21 @@ export function YouTubeEmbed({
   autoplay = false,
   start,
   facade = false,
+  seek,
 }: {
   url: string
   title: string
   autoplay?: boolean
   start?: number
   facade?: boolean
+  seek?: { seconds: number; seq: number }
 }) {
   const [clicked, setClicked] = useState(false)
   const id = youtubeId(url)
-  const poster = facade && !clicked && id && !youtubePlaylistId(url)
-  const src = youtubeEmbedSrc(url, autoplay || clicked, start)
+  const effectiveStart = seek ? seek.seconds : start
+  const shouldPlay = autoplay || clicked || seek !== undefined
+  const poster = facade && !shouldPlay && id && !youtubePlaylistId(url)
+  const src = youtubeEmbedSrc(url, shouldPlay, effectiveStart)
   if (!src) return null
   return (
     <div className="aspect-video overflow-hidden rounded-xl border border-border bg-muted">
@@ -86,6 +91,7 @@ export function YouTubeEmbed({
         </button>
       ) : (
         <iframe
+          key={seek ? seek.seq : 'initial'}
           src={src}
           title={title}
           loading="lazy"

@@ -1,13 +1,20 @@
-import type { ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { cn } from 'cn'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowLeft01Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import {
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  File02Icon,
+  SubtitleIcon,
+} from '@hugeicons/core-free-icons'
 
+import { QuestionTranscript } from '@/components/questions/question-transcript'
 import { RichText } from '@/components/questions/rich-text'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { YouTubeEmbed } from '@/components/youtube-embed'
 import { content } from '@/content'
-import type { WriteUpBody } from '@/lib/podcast-questions'
+import type { QuestionTranscriptBounds, WriteUpBody } from '@/lib/podcast-questions'
 
 type WriteUp = WriteUpBody & { videoId: string; start: number; question: string; summary: string }
 
@@ -21,6 +28,9 @@ export function WriteUpArticle({
   meta,
   copy,
   hideWatchHeading = false,
+  hideHeaderDivider = false,
+  hideSummaryBorder = false,
+  transcript,
 }: {
   writeUp: WriteUp
   /** Such as «السؤال 5». */
@@ -30,43 +40,33 @@ export function WriteUpArticle({
   copy: WriteUpCopy
   /** Keeps the heading above the video for screen readers only. */
   hideWatchHeading?: boolean
+  /** Omits the bottom border between the title and the short summary. */
+  hideHeaderDivider?: boolean
+  /** Omits the inline-start copper border and padding on the short summary. */
+  hideSummaryBorder?: boolean
+  /** When set, shows the written answer and the lazy-loaded transcript in tabs below the video. */
+  transcript?: QuestionTranscriptBounds
 }) {
   const t = { ...content.questions, ...copy }
+  const playerRef = useRef<HTMLElement>(null)
+  const [seek, setSeek] = useState<{ seconds: number; seq: number } | undefined>()
+  const [activeSec, setActiveSec] = useState(q.start)
 
-  return (
-    <article className="mt-8">
-      <header className="flex flex-col gap-2 border-b border-border pb-6">
-        {meta ? (
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span className="font-semibold text-copper">{label}</span>
-            {meta}
-          </p>
-        ) : null}
-        <h1 className="text-xl leading-snug font-bold sm:text-2xl">{q.question}</h1>
-      </header>
+  function handleSeek(seconds: number) {
+    setActiveSec(seconds)
+    setSeek((prev) => ({ seconds, seq: (prev?.seq ?? 0) + 1 }))
+    const el = playerRef.current
+    if (el && el.getBoundingClientRect().top < 80) {
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth'
+      el.scrollIntoView({ behavior, block: 'nearest' })
+    }
+  }
 
-      <section aria-labelledby="short-answer" className="mt-8">
-        <h2 id="short-answer" className="sr-only">
-          {t.shortAnswer}
-        </h2>
-        <p className="border-s-2 border-copper/60 ps-5 text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">
-          {q.summary}
-        </p>
-      </section>
-
-      <section aria-labelledby="watch" className="mt-10">
-        <h2 id="watch" className={hideWatchHeading ? 'sr-only' : 'mb-3 text-lg font-semibold'}>
-          {t.watchAnswer}
-        </h2>
-        <YouTubeEmbed
-          url={`https://youtu.be/${q.videoId}`}
-          title={`${label}: ${q.question}`}
-          start={q.start}
-          facade
-        />
-      </section>
-
-      <section aria-labelledby="long-answer" className="mt-12">
+  const writtenBody = (
+    <>
+      <section aria-labelledby="long-answer" className={transcript ? 'mt-0' : 'mt-12'}>
         <h2 id="long-answer" className="text-2xl font-semibold">
           {t.longAnswer}
         </h2>
@@ -140,6 +140,80 @@ export function WriteUpArticle({
       </section>
 
       <p className="mt-12 text-sm text-muted-foreground">{t.sourceNote}</p>
+    </>
+  )
+
+  return (
+    <article className="mt-8">
+      <header
+        className={cn('flex flex-col gap-2', !hideHeaderDivider && 'border-b border-border pb-6')}
+      >
+        {meta ? (
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <span className="font-semibold text-copper">{label}</span>
+            {meta}
+          </p>
+        ) : null}
+        <h1 className="text-xl leading-snug font-bold sm:text-2xl">{q.question}</h1>
+      </header>
+
+      <section aria-labelledby="short-answer" className={hideHeaderDivider ? 'mt-6' : 'mt-8'}>
+        <h2 id="short-answer" className="sr-only">
+          {t.shortAnswer}
+        </h2>
+        <p
+          className={cn(
+            'text-xl leading-relaxed sm:text-2xl sm:leading-relaxed',
+            !hideSummaryBorder && 'border-s-2 border-copper/60 ps-5',
+          )}
+        >
+          {q.summary}
+        </p>
+      </section>
+
+      <section ref={playerRef} aria-labelledby="watch" className="mt-10 scroll-mt-24">
+        <h2 id="watch" className={hideWatchHeading ? 'sr-only' : 'mb-3 text-lg font-semibold'}>
+          {t.watchAnswer}
+        </h2>
+        <YouTubeEmbed
+          url={`https://youtu.be/${q.videoId}`}
+          title={`${label}: ${q.question}`}
+          start={q.start}
+          facade
+          seek={seek}
+        />
+      </section>
+
+      {transcript ? (
+        <Tabs defaultValue="summary" className="mt-10">
+          <div className="overflow-x-auto border-b border-border">
+            <TabsList variant="line">
+              <TabsTrigger value="summary">
+                <HugeiconsIcon icon={File02Icon} aria-hidden />
+                {t.summaryTab}
+              </TabsTrigger>
+              <TabsTrigger value="transcript">
+                <HugeiconsIcon icon={SubtitleIcon} aria-hidden />
+                {t.transcriptTab}
+              </TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="summary" className="mt-6">
+            {writtenBody}
+          </TabsContent>
+          <TabsContent value="transcript" className="mt-4">
+            <QuestionTranscript
+              episode={transcript.episode}
+              start={transcript.start}
+              sliceEnd={transcript.sliceEnd}
+              activeSec={activeSec}
+              onSeek={handleSeek}
+            />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        writtenBody
+      )}
     </article>
   )
 }
