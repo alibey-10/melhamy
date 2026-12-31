@@ -51,9 +51,9 @@ export function EpisodeBrowser() {
         <h2 id="player-title" className="mt-4 text-xl font-semibold sm:text-2xl">
           {episodeTitle(current)}
         </h2>
-        <p className="mt-1 text-muted-foreground">
-          {fill(t.episodeViews, { count: formatCompact(current.views) })} ·{' '}
-          {formatDuration(current.seconds)}
+        <p className="mt-1 flex flex-wrap gap-x-4 text-muted-foreground">
+          <span>{fill(t.episodeViews, { count: formatCompact(current.views) })}</span>
+          <span>{formatDuration(current.seconds)}</span>
         </p>
       </section>
 

@@ -37,9 +37,8 @@ export function WriteUpArticle({
     <article className="mt-8">
       <header className="flex flex-col gap-2 border-b border-border pb-6">
         {meta ? (
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span className="font-semibold text-copper">{label}</span>
-            <span aria-hidden>·</span>
             {meta}
           </p>
         ) : null}
@@ -111,7 +110,9 @@ export function WriteUpArticle({
               {q.books.map((b) => (
                 <li key={b.title} className="py-3">
                   <cite className="text-lg font-semibold not-italic">{b.title}</cite>
-                  {b.author ? <span className="text-muted-foreground"> · {b.author}</span> : null}
+                  {b.author ? (
+                    <span className="block text-muted-foreground">{b.author}</span>
+                  ) : null}
                   {'note' in b && b.note ? (
                     <span className="mt-0.5 block text-sm text-muted-foreground">{b.note}</span>
                   ) : null}

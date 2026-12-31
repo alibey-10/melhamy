@@ -15,7 +15,7 @@ const t = content.questions
 export const Route = createFileRoute('/questions/list')({
   head: () =>
     seo({
-      title: `${t.listTitle} · ${t.title}`,
+      title: `${t.title}: ${t.listTitle}`,
       description: t.description,
       path: QUESTIONS_LIST_URL,
       jsonLd: [

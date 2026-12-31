@@ -36,7 +36,7 @@ const bookPart = defineArrayMember({
     select: { label: 'label', key: 'fileKey', pages: 'pages' },
     prepare: ({ label, key, pages }) => ({
       title: label || 'الكتاب كاملًا',
-      subtitle: [key, pages ? `${pages} صفحة` : null].filter(Boolean).join(' · '),
+      subtitle: [key, pages ? `${pages} صفحة` : null].filter(Boolean).join('، '),
     }),
   },
 })
@@ -87,7 +87,7 @@ const bookEdition = defineArrayMember({
     prepare: ({ language, edition, parts }) => ({
       title: [BOOK_LANGUAGES.find((l) => l.value === language)?.title ?? language, edition]
         .filter(Boolean)
-        .join(' · '),
+        .join('، '),
       subtitle: `${parts?.length ?? 0} جزء`,
     }),
   },

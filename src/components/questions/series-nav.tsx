@@ -15,7 +15,8 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 /**
  * A written-up series' contents: a sticky sidebar on wide screens, a bottom sheet opened
  * from a bar under the header on narrow ones. `children` renders the list; in the sheet it
- * gets a callback to run when a link is followed, which closes the sheet.
+ * gets a callback to run when a link is followed, which closes the sheet. In the page's grid
+ * the sidebar spans every row, so a breadcrumb can come before the bar and sit above it.
  */
 export function SeriesNav({
   title,
@@ -24,8 +25,8 @@ export function SeriesNav({
   children,
 }: {
   title: string
-  /** The narrow-screen bar's label. */
-  openLabel: string
+  /** Starts the narrow-screen bar, before `current`. */
+  openLabel: React.ReactNode
   /** What is being read, shown in the bar. */
   current?: string
   children: (onNavigate?: () => void) => React.ReactNode
@@ -34,7 +35,7 @@ export function SeriesNav({
 
   return (
     <>
-      <aside className="hidden lg:block">
+      <aside className="hidden lg:col-start-1 lg:row-[1/-1] lg:block">
         <nav aria-label={title} className="sticky top-24">
           <ScrollArea className="max-h-[calc(100dvh-7rem)]">
             <div className="pb-4">
@@ -47,15 +48,10 @@ export function SeriesNav({
 
       <div className="sticky top-16 z-30 -mx-4 mb-6 border-b border-border bg-background/90 px-4 py-2 backdrop-blur lg:hidden">
         <Drawer open={open} onOpenChange={setOpen}>
-          <DrawerTrigger className="flex w-full items-center gap-2 rounded-lg px-1 py-1.5 text-start outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          <DrawerTrigger className="flex w-full items-center gap-3 rounded-lg px-1 py-1.5 text-start outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
             <span className="shrink-0 text-sm font-semibold text-copper">{openLabel}</span>
             {current ? (
-              <>
-                <span aria-hidden className="text-muted-foreground">
-                  ·
-                </span>
-                <span className="min-w-0 flex-1 truncate font-medium">{current}</span>
-              </>
+              <span className="min-w-0 flex-1 truncate font-medium">{current}</span>
             ) : (
               <span className="flex-1" />
             )}

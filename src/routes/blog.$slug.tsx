@@ -93,9 +93,8 @@ function PostPage() {
           <h1 className="text-3xl leading-snug font-bold sm:text-4xl sm:leading-snug">
             {post.title}
           </h1>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span>{content.site.name}</span>
-            <span aria-hidden>·</span>
             <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
           </p>
           {post.categories?.length ? <CategoryLinks categories={post.categories} /> : null}

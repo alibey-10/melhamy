@@ -12,7 +12,14 @@ export function LessonNav({ lesson }: { lesson: number }) {
   return (
     <SeriesNav
       title={t.lessonsTitle}
-      openLabel={t.lessonsOpen}
+      openLabel={
+        <>
+          <span aria-hidden className="tabular-nums">
+            {lesson}
+          </span>
+          <span className="sr-only">{fill(t.lessonLabel, { number: lesson })}: </span>
+        </>
+      }
       current={LESSONS.find((l) => l.number === lesson)?.question}
     >
       {(onNavigate) => (
