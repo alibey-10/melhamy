@@ -4,8 +4,14 @@ import { searchAllSeries, searchQuestions, searchSira } from '@/lib/series-searc
 
 describe('series search (title-only)', () => {
   test('matches diacriticized and plain words in question and Sira titles', () => {
-    expect(searchQuestions(['يزور'], 0, 20).items.map((item) => item.number)).toContain(1)
-    expect(searchSira(['غزوة', 'بدر'], 0, 20).items.map((item) => item.number)).toEqual([58])
+    const questions = searchQuestions(['يزور'], 0, 20).items
+    expect(questions.map((item) => item.number)).toContain(1)
+    expect(questions.find((item) => item.number === 1)?.videoId).toBe('LZtxtXkS9Mw')
+
+    const sira = searchSira(['غزوة', 'بدر'], 0, 20).items
+    expect(sira.map((item) => item.number)).toEqual([58])
+    expect(sira[0]?.videoId.length).toBeGreaterThan(0)
+
     expect(searchSira(['الحديبية'], 0, 20).items.map((item) => item.number)).toEqual([
       106, 107, 108, 109,
     ])

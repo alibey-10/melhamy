@@ -1,9 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowDown01Icon, SearchIcon } from '@hugeicons/core-free-icons'
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import {
+  ArrowDown01Icon,
+  BookOpen01Icon,
+  Cancel01Icon,
+  File02Icon,
+  PlayCircleIcon,
+  SearchIcon,
+} from '@hugeicons/core-free-icons'
 
 import { BookCover } from '@/components/books/book-cover'
+import { SearchEmptyView } from '@/components/search/search-empty-view'
+import { SearchInitialView } from '@/components/search/search-initial-view'
+import { SearchLoadingView } from '@/components/search/search-loading-view'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,7 +26,9 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command'
+import { InputGroupAddon, InputGroupButton } from '@/components/ui/input-group'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { YouTubeThumbnail } from '@/components/youtube-thumbnail'
 import { content } from '@/content'
 import { highlightPattern } from '@/lib/arabic-search'
 import { fill, formatDate } from '@/lib/format'
@@ -27,6 +39,12 @@ const t = content.search
 type SearchTab = 'books' | 'posts' | 'videos'
 
 const TAB_ORDER: readonly SearchTab[] = ['books', 'posts', 'videos']
+
+const TAB_ICONS: Record<SearchTab, IconSvgElement> = {
+  books: BookOpen01Icon,
+  posts: File02Icon,
+  videos: PlayCircleIcon,
+}
 
 /** Wait this long after the last keystroke before querying. */
 const DEBOUNCE_MS = 250
@@ -51,6 +69,7 @@ export function SearchCommand() {
   const [failed, setFailed] = useState(false)
   // Only the latest search may update the results; slower earlier ones are dropped.
   const requestId = useRef(0)
+  const inputRef = useRef<HTMLInputElement>(null)
   // The query the current results are for, so "show more" pages the same search.
   const [resultsQuery, setResultsQuery] = useState('')
 
@@ -76,6 +95,7 @@ export function SearchCommand() {
       return
     }
     setLoading(true)
+    setFailed(false)
     const timer = setTimeout(async () => {
       try {
         const next = await searchContent({ data: { query: trimmed } })
@@ -142,18 +162,25 @@ export function SearchCommand() {
     void navigate({ to, params: { number: String(number) } })
   }
 
-  function emptyText(currentTab: SearchTab) {
-    if (!query.trim()) return t.hint
-    if (loading) return t.loading
+  function selectSuggestion(term: string) {
+    setQuery(term)
+    inputRef.current?.focus()
+  }
+
+  function clearSearch() {
+    setQuery('')
+    inputRef.current?.focus()
+  }
+
+  function switchTab(nextTab: SearchTab) {
+    setTab(nextTab)
+    inputRef.current?.focus()
+  }
+
+  function renderEmpty() {
+    if (!hasQuery) return <SearchInitialView onSelect={selectSuggestion} />
     if (failed) return t.error
-    switch (currentTab) {
-      case 'books':
-        return t.noBooks
-      case 'posts':
-        return t.noPosts
-      case 'videos':
-        return t.noVideos
-    }
+    return <SearchEmptyView tab={tab} otherTabs={otherTabs} onSwitchTab={switchTab} />
   }
 
   function moreItem(kind: SearchKind) {
@@ -175,6 +202,16 @@ export function SearchCommand() {
     )
   }
 
+  const trimmedQuery = query.trim()
+  const hasQuery = trimmedQuery.length > 0
+  const pending = loading || !results || resultsQuery !== trimmedQuery
+  const isPending = hasQuery && !failed && pending
+  const visibleResults = hasQuery && !failed && !pending ? results : null
+  const otherTabs = visibleResults
+    ? TAB_ORDER.filter((candidate) => candidate !== tab)
+        .map((candidate) => ({ tab: candidate, count: tabTotal(visibleResults, candidate) }))
+        .filter((entry) => entry.count > 0)
+    : []
   const words = toWords(resultsQuery)
 
   return (
@@ -195,31 +232,53 @@ export function SearchCommand() {
         onOpenChange={setOpen}
         title={t.title}
         description={t.description}
-        className="sm:max-w-xl"
+        className="sm:max-w-2xl"
       >
         <Command shouldFilter={false}>
-          <CommandInput placeholder={t.placeholder} value={query} onValueChange={setQuery} />
+          <CommandInput
+            ref={inputRef}
+            placeholder={t.placeholder}
+            value={query}
+            onValueChange={setQuery}
+          >
+            {query ? (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton size="icon-xs" aria-label={t.clearSearch} onClick={clearSearch}>
+                  <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+                </InputGroupButton>
+              </InputGroupAddon>
+            ) : null}
+          </CommandInput>
           <Tabs value={tab} onValueChange={(value) => setTab(value as SearchTab)}>
             <div className="px-1 pt-2">
               <TabsList className="w-full">
                 {TAB_ORDER.map((candidate) => (
                   <TabsTrigger key={candidate} value={candidate}>
+                    <HugeiconsIcon icon={TAB_ICONS[candidate]} aria-hidden="true" />
                     {t[candidate]}
-                    {results ? (
-                      <Badge variant="secondary">{tabTotal(results, candidate)}</Badge>
+                    {visibleResults ? (
+                      <Badge variant="secondary">{tabTotal(visibleResults, candidate)}</Badge>
                     ) : null}
                   </TabsTrigger>
                 ))}
               </TabsList>
             </div>
 
-            <CommandList className="max-h-[min(28rem,60svh)]">
-              <CommandEmpty>{emptyText(tab)}</CommandEmpty>
+            <CommandList className="h-[min(25rem,60svh)] max-h-[min(25rem,60svh)] sm:h-[min(30rem,68svh)] sm:max-h-[min(30rem,68svh)]">
+              {isPending ? (
+                <SearchLoadingView tab={tab} />
+              ) : (
+                <CommandEmpty>
+                  <div className="flex min-h-[min(22rem,calc(60svh_-_3rem))] flex-col items-center justify-center sm:min-h-[min(27rem,calc(68svh_-_3rem))]">
+                    {renderEmpty()}
+                  </div>
+                </CommandEmpty>
+              )}
 
               <TabsContent value="books">
-                {results?.books.length ? (
+                {visibleResults?.books.length ? (
                   <CommandGroup>
-                    {results.books.map((book) => (
+                    {visibleResults.books.map((book) => (
                       <CommandItem
                         key={book._id}
                         value={`book-${book._id}`}
@@ -245,9 +304,9 @@ export function SearchCommand() {
               </TabsContent>
 
               <TabsContent value="posts">
-                {results?.posts.length ? (
+                {visibleResults?.posts.length ? (
                   <CommandGroup>
-                    {results.posts.map((post) => (
+                    {visibleResults.posts.map((post) => (
                       <CommandItem
                         key={post._id}
                         value={`post-${post._id}`}
@@ -271,31 +330,36 @@ export function SearchCommand() {
               </TabsContent>
 
               <TabsContent value="videos">
-                {results?.questions.length ? (
+                {visibleResults?.questions.length ? (
                   <CommandGroup heading={content.questions.title}>
-                    {results.questions.map((question) => (
+                    {visibleResults.questions.map((question) => (
                       <CommandItem
                         key={question.number}
                         value={`question-${question.number}`}
                         onSelect={() => goSeries('/questions/$number', question.number)}
                         className="items-start"
                       >
-                        <span
-                          aria-hidden
-                          className="w-8 shrink-0 pt-0.5 text-center font-heading text-base font-semibold text-copper tabular-nums"
-                        >
-                          {question.number}
-                        </span>
-                        <div className="flex min-w-0 flex-col gap-1">
+                        <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-md bg-muted">
+                          <YouTubeThumbnail
+                            videoId={question.videoId}
+                            alt=""
+                            quality="sd"
+                            loading="lazy"
+                            decoding="async"
+                            className="size-full object-cover"
+                          />
+                        </div>
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
                           <span className="line-clamp-2 font-medium leading-snug">
-                            <span className="sr-only">
-                              {fill(content.questions.questionLabel, { number: question.number })}
-                              :{' '}
-                            </span>
                             <HighlightText text={question.question} words={words} />
                           </span>
-                          <span className="text-xs text-muted-foreground">
-                            {fill(content.questions.questionAxis, { axis: question.axis })}
+                          <span className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+                            <span className="font-semibold text-copper tabular-nums">
+                              {fill(content.questions.questionLabel, { number: question.number })}
+                            </span>
+                            <span>
+                              {fill(content.questions.questionAxis, { axis: question.axis })}
+                            </span>
                           </span>
                         </div>
                       </CommandItem>
@@ -304,29 +368,35 @@ export function SearchCommand() {
                   </CommandGroup>
                 ) : null}
 
-                {results?.questions.length && results?.sira.length ? <CommandSeparator /> : null}
+                {visibleResults?.questions.length && visibleResults?.sira.length ? (
+                  <CommandSeparator />
+                ) : null}
 
-                {results?.sira.length ? (
+                {visibleResults?.sira.length ? (
                   <CommandGroup heading={content.sira.title}>
-                    {results.sira.map((lesson) => (
+                    {visibleResults.sira.map((lesson) => (
                       <CommandItem
                         key={lesson.number}
                         value={`sira-${lesson.number}`}
                         onSelect={() => goSeries('/sira/$number', lesson.number)}
                         className="items-start"
                       >
-                        <span
-                          aria-hidden
-                          className="w-8 shrink-0 pt-0.5 text-center font-heading text-base font-semibold text-copper tabular-nums"
-                        >
-                          {lesson.number}
-                        </span>
-                        <div className="flex min-w-0 flex-col gap-1">
+                        <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-md bg-muted">
+                          <YouTubeThumbnail
+                            videoId={lesson.videoId}
+                            alt=""
+                            quality="sd"
+                            loading="lazy"
+                            decoding="async"
+                            className="size-full object-cover"
+                          />
+                        </div>
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
                           <span className="line-clamp-2 font-medium leading-snug">
-                            <span className="sr-only">
-                              {fill(content.sira.lessonLabel, { number: lesson.number })}:{' '}
-                            </span>
                             <HighlightText text={lesson.question} words={words} />
+                          </span>
+                          <span className="text-xs font-semibold text-copper tabular-nums">
+                            {fill(content.sira.lessonLabel, { number: lesson.number })}
                           </span>
                         </div>
                       </CommandItem>
@@ -352,7 +422,7 @@ export function HighlightText({ text, words }: { text: string; words: string[] }
       {parts.map((part, i) =>
         // `split` with a capture group puts the matches at odd indexes.
         i % 2 === 1 ? (
-          <mark key={i} className="bg-transparent font-semibold text-primary">
+          <mark key={i} className="rounded-[3px] bg-highlight text-highlight-foreground">
             {part}
           </mark>
         ) : (
