@@ -88,6 +88,8 @@ describe('QuestionTranscript', () => {
     expect(html).not.toContain('بداية السؤال الثاني')
     expect(html).not.toContain('الحلقة 1')
     expect(html).not.toContain('من 8:26 إلى')
+    expect(html).not.toContain('border-s-')
+    expect(html).not.toContain('border-r-')
     expect(html).toContain(content.questions.transcriptNote)
     expect(html).not.toMatch(/[·•∙⋅]/)
   })

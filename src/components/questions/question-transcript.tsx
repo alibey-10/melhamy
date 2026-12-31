@@ -117,10 +117,8 @@ export function QuestionTranscript({
                       onClick={() => onSeek(cue.seconds)}
                       aria-current={isActive ? 'true' : undefined}
                       className={cn(
-                        'group grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-lg border-s-2 px-3 py-2.5 text-start transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                        isActive
-                          ? 'border-primary bg-primary/8'
-                          : 'border-transparent hover:bg-muted/60',
+                        'group grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-lg px-3 py-2.5 text-start transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                        isActive ? 'bg-primary/8' : 'hover:bg-muted/60',
                       )}
                     >
                       <span
