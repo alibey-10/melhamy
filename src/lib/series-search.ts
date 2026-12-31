@@ -6,12 +6,14 @@ export type SeriesKind = 'questions' | 'sira'
 
 export type QuestionHit = {
   number: number
+  videoId: string
   axis: string
   question: string
 }
 
 export type SiraHit = {
   number: number
+  videoId: string
   question: string
 }
 
@@ -25,6 +27,7 @@ function getQuestionIndex(): IndexedQuestion[] {
   if (!questionIndex) {
     questionIndex = QUESTIONS.map((q) => ({
       number: q.number,
+      videoId: q.videoId,
       axis: q.axis,
       question: q.question,
       normTitle: normalizeArabic(q.question),
@@ -37,6 +40,7 @@ function getSiraIndex(): IndexedLesson[] {
   if (!siraIndex) {
     siraIndex = LESSONS.map((l) => ({
       number: l.number,
+      videoId: l.videoId,
       question: l.question,
       normTitle: normalizeArabic(l.question),
     }))
@@ -79,7 +83,7 @@ export function searchQuestions(
 ): { items: QuestionHit[]; total: number } {
   const { docs, total } = searchIndex(getQuestionIndex(), rawWords, offset, limit)
   return {
-    items: docs.map(({ number, axis, question }) => ({ number, axis, question })),
+    items: docs.map(({ number, videoId, axis, question }) => ({ number, videoId, axis, question })),
     total,
   }
 }
@@ -91,7 +95,7 @@ export function searchSira(
 ): { items: SiraHit[]; total: number } {
   const { docs, total } = searchIndex(getSiraIndex(), rawWords, offset, limit)
   return {
-    items: docs.map(({ number, question }) => ({ number, question })),
+    items: docs.map(({ number, videoId, question }) => ({ number, videoId, question })),
     total,
   }
 }
