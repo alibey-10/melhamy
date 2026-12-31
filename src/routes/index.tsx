@@ -3,7 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
 
 import { BookCarousel } from '@/components/books/book-carousel'
-import { PostList } from '@/components/blog/post-list'
+import { PostGrid } from '@/components/blog/post-grid'
 import { Button } from '@/components/ui/button'
 import { content } from '@/content'
 import { personLd, seo, websiteLd } from '@/lib/seo'
@@ -13,7 +13,7 @@ import { getPosts } from '@/sanity/posts'
 const t = content.home
 
 /** Articles shown on the home page. */
-const LATEST_POSTS = 6
+const LATEST_POSTS = 7
 
 export const Route = createFileRoute('/')({
   loader: async () => {
@@ -65,10 +65,7 @@ function Home() {
 
       <section aria-labelledby="latest-title" className="mt-16">
         <SectionHeading id="latest-title" title={t.latestTitle} to="/blog" more={t.allPosts} />
-        {/* Keep excerpts at a comfortable line length on wide screens. */}
-        <div className="max-w-3xl">
-          <PostList posts={posts} headingLevel="h3" />
-        </div>
+        <PostGrid posts={posts} headingLevel="h3" />
       </section>
     </div>
   )

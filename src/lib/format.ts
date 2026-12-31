@@ -15,6 +15,21 @@ export function formatDate(iso: string) {
   return dateFormat.format(new Date(iso))
 }
 
+const dayFormat = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric' })
+const monthYearFormat = new Intl.DateTimeFormat('ar-u-nu-latn', {
+  month: 'long',
+  year: 'numeric',
+})
+
+/** Split date for editorial displays, e.g. `{ day: '2', monthYear: 'نوفمبر 2026' }`. */
+export function formatDateParts(iso: string) {
+  const date = new Date(iso)
+  return {
+    day: dayFormat.format(date),
+    monthYear: monthYearFormat.format(date),
+  }
+}
+
 const compactFormat = new Intl.NumberFormat('ar-u-nu-latn', {
   notation: 'compact',
   maximumFractionDigits: 0,
