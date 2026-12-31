@@ -3,6 +3,7 @@ import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft01Icon, YoutubeIcon } from '@hugeicons/core-free-icons'
 
+import { Button } from '@/components/ui/button'
 import { EpisodeBrowser } from '@/components/videos/episode-browser'
 import { PodcastComments } from '@/components/videos/podcast-comments'
 import { PodcastStats } from '@/components/videos/podcast-stats'
@@ -45,7 +46,7 @@ function SeriesPage() {
           href={`https://www.youtube.com/playlist?list=${podcast.playlistId}`}
           target="_blank"
           rel="noreferrer"
-          className="mt-4 inline-flex items-center gap-2 font-medium text-primary hover:underline"
+          className="link-hover mt-4 inline-flex items-center gap-2 font-medium text-primary"
         >
           <HugeiconsIcon icon={YoutubeIcon} className="size-5" aria-hidden />
           {t.playlist}
@@ -82,13 +83,15 @@ function WrittenQuestions() {
           ))}
         </ul>
       </div>
-      <Link
-        to="/questions/list"
-        className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:self-center"
+      <Button
+        size="lg"
+        className="self-start sm:self-center"
+        nativeButton={false}
+        render={<Link to="/questions/list" />}
       >
         {t.readQuestions}
-        <HugeiconsIcon icon={ArrowLeft01Icon} className="size-4" aria-hidden />
-      </Link>
+        <HugeiconsIcon icon={ArrowLeft01Icon} data-icon="inline-end" aria-hidden="true" />
+      </Button>
     </section>
   )
 }

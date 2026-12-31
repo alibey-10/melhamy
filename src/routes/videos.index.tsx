@@ -7,6 +7,7 @@ import {
   YoutubeIcon,
 } from '@hugeicons/core-free-icons'
 
+import { Button } from '@/components/ui/button'
 import { FeaturedCarousel } from '@/components/videos/featured-carousel'
 import { pickFeaturedEpisodes } from '@/components/videos/featured-episodes'
 import { YouTubeThumbnail } from '@/components/youtube-thumbnail'
@@ -64,7 +65,7 @@ function VideosPage() {
         href={`${SOCIAL_URLS.youtube}/playlists`}
         target="_blank"
         rel="noreferrer"
-        className="mt-12 inline-flex items-center gap-2 font-medium text-primary hover:underline"
+        className="link-hover mt-12 inline-flex items-center gap-2 font-medium text-primary"
       >
         <HugeiconsIcon icon={YoutubeIcon} className="size-5" aria-hidden />
         {t.channel}
@@ -95,20 +96,19 @@ function FeaturedSeries() {
           {fill(t.featuredText, { count: podcast.totals.episodes })}
         </p>
         <div className="relative z-10 mt-auto flex flex-wrap gap-3 pt-2">
-          <Link
-            to="/questions"
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            <HugeiconsIcon icon={PlayIcon} className="size-4" aria-hidden />
+          <Button size="lg" nativeButton={false} render={<Link to="/questions" />}>
+            <HugeiconsIcon icon={PlayIcon} data-icon="inline-start" aria-hidden="true" />
             {t.featuredWatch}
-          </Link>
-          <Link
-            to="/questions/list"
-            className="inline-flex items-center gap-2 rounded-lg border border-primary px-5 py-2.5 font-medium text-primary transition-colors hover:bg-primary/8 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            nativeButton={false}
+            render={<Link to="/questions/list" />}
           >
-            <HugeiconsIcon icon={BookOpen02Icon} className="size-4" aria-hidden />
+            <HugeiconsIcon icon={BookOpen02Icon} data-icon="inline-start" aria-hidden="true" />
             {t.featuredRead}
-          </Link>
+          </Button>
         </div>
       </div>
     </article>

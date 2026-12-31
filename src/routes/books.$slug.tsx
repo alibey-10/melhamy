@@ -13,7 +13,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import { buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { content } from '@/content'
 import { fill, formatSize } from '@/lib/format'
 import { PERSON_ID, absoluteUrl, breadcrumbLd, seo } from '@/lib/seo'
@@ -201,25 +201,35 @@ function BookPage() {
                     ) : null}
                   </div>
                   <div className="flex shrink-0 gap-1.5">
-                    <Link
-                      from={Route.fullPath}
-                      search={{ read: f.key }}
-                      resetScroll={false}
-                      onClick={() => (openedHere.current = true)}
-                      className={buttonVariants({ variant: 'secondary' })}
+                    <Button
+                      variant="secondary"
+                      nativeButton={false}
+                      render={
+                        <Link
+                          from={Route.fullPath}
+                          search={{ read: f.key }}
+                          resetScroll={false}
+                          onClick={() => (openedHere.current = true)}
+                        />
+                      }
                     >
-                      <HugeiconsIcon icon={BookOpen01Icon} data-icon="inline-start" />
+                      <HugeiconsIcon
+                        icon={BookOpen01Icon}
+                        data-icon="inline-start"
+                        aria-hidden="true"
+                      />
                       {t.read}
-                    </Link>
-                    <a
-                      href={f.href}
-                      download
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      nativeButton={false}
                       aria-label={`${t.download} ${f.label}`}
                       title={t.download}
-                      className={buttonVariants({ variant: 'outline', size: 'icon' })}
+                      render={<a href={f.href} download />}
                     >
-                      <HugeiconsIcon icon={Download01Icon} />
-                    </a>
+                      <HugeiconsIcon icon={Download01Icon} aria-hidden="true" />
+                    </Button>
                   </div>
                 </li>
               ))}

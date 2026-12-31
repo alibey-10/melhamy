@@ -22,11 +22,11 @@ export function PostList({
               <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
               {post.categories?.length ? <span>{post.categories.join('، ')}</span> : null}
             </p>
-            <Heading className="text-2xl leading-snug font-bold">
+            <Heading className="text-2xl font-bold">
               <Link
                 to="/blog/$slug"
                 params={{ slug: post.slug }}
-                className="rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="link-hover rounded-sm outline-none hover:text-primary focus-visible:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {post.title}
               </Link>

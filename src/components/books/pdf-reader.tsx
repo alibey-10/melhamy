@@ -17,7 +17,7 @@ import {
 import { Document, Page, pdfjs } from 'react-pdf'
 import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { content } from '@/content'
 import { fill } from '@/lib/format'
 
@@ -150,15 +150,16 @@ export default function PdfReader({ file, title, rtl, storageKey, onClose }: Pdf
               >
                 <HugeiconsIcon icon={PlusSignIcon} />
               </Button>
-              <a
-                href={file}
-                download
+              <Button
+                variant="ghost"
+                size="icon-lg"
+                nativeButton={false}
                 aria-label={t.download}
                 title={t.download}
-                className={buttonVariants({ variant: 'ghost', size: 'icon-lg' })}
+                render={<a href={file} download />}
               >
-                <HugeiconsIcon icon={Download01Icon} />
-              </a>
+                <HugeiconsIcon icon={Download01Icon} aria-hidden="true" />
+              </Button>
             </div>
           </header>
 
@@ -174,10 +175,14 @@ export default function PdfReader({ file, title, rtl, storageKey, onClose }: Pdf
             {failed ? (
               <Centered>
                 <p>{t.error}</p>
-                <a href={file} download className={buttonVariants({ size: 'lg' })}>
-                  <HugeiconsIcon icon={Download01Icon} data-icon="inline-start" />
+                <Button size="lg" nativeButton={false} render={<a href={file} download />}>
+                  <HugeiconsIcon
+                    icon={Download01Icon}
+                    data-icon="inline-start"
+                    aria-hidden="true"
+                  />
                   {content.books.download}
-                </a>
+                </Button>
               </Centered>
             ) : (
               <Document

@@ -41,7 +41,7 @@ function SiraPage() {
               href={SIRA_PLAYLIST_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
+              className="link-hover inline-flex items-center gap-2 font-medium text-primary"
             >
               <HugeiconsIcon icon={YoutubeIcon} className="size-5" aria-hidden />
               {t.watchSeries}

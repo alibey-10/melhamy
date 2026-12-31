@@ -1,9 +1,9 @@
-import { type ButtonHTMLAttributes, type CSSProperties, useId } from 'react'
+import { type ComponentProps, type CSSProperties, useId } from 'react'
+import { cn } from 'cn'
 
-export interface ThemeToggleProps extends Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  'children'
-> {
+import { Button } from '@/components/ui/button'
+
+export interface ThemeToggleProps extends Omit<ComponentProps<typeof Button>, 'children'> {
   duration?: number
   /** Whether the toggle should render in its dark-theme state. */
   toggled?: boolean
@@ -25,19 +25,18 @@ export function ThemeToggle({
   const clipMainId = `theme-toggle-main-${toggleId}`
 
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="icon"
       {...props}
       type={type}
       title={title}
       aria-label={ariaLabel}
       aria-pressed={toggled ?? ariaPressed}
-      className={[className, toggled === true ? 'dark' : toggled === false ? 'light' : undefined]
-        .filter(Boolean)
-        .join(' ')}
+      className={cn(toggled === true ? 'dark' : toggled === false ? 'light' : undefined, className)}
     >
       <svg
-        width="1em"
-        height="1em"
+        className="size-5"
         viewBox="0 0 24 24"
         aria-hidden="true"
         style={{ '--theme-toggle-duration': `${duration}ms` } as CSSProperties}
@@ -133,6 +132,6 @@ export function ThemeToggle({
           />
         </g>
       </svg>
-    </button>
+    </Button>
   )
 }

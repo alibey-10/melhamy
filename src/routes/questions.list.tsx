@@ -43,7 +43,7 @@ function QuestionListPage() {
           <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
               to="/questions"
-              className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
+              className="link-hover inline-flex items-center gap-2 font-medium text-primary"
             >
               <HugeiconsIcon icon={YoutubeIcon} className="size-5" aria-hidden />
               {t.watchSeries}
