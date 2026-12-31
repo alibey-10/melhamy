@@ -175,7 +175,7 @@ function BookPage() {
                 {t.bookVideoTitle}
               </h2>
               <div className="mt-4">
-                <YouTubeEmbed url={book.youtubeUrl} title={`${t.bookVideoTitle} · ${book.title}`} />
+                <YouTubeEmbed url={book.youtubeUrl} title={`${t.bookVideoTitle}: ${book.title}`} />
               </div>
             </section>
           ) : null}
@@ -190,15 +190,13 @@ function BookPage() {
                 <li key={f.key} className="flex items-center gap-4 py-3">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <h3 className="font-semibold">{f.label}</h3>
-                    {f.note || f.meta ? (
-                      <p className="text-sm text-muted-foreground">
-                        {f.note ? (
-                          <span dir="auto" lang={f.language}>
-                            {f.note}
+                    {f.details.length ? (
+                      <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground tabular-nums">
+                        {f.details.map((d) => (
+                          <span key={d.text} dir="auto" lang={d.language}>
+                            {d.text}
                           </span>
-                        ) : null}
-                        {f.note && f.meta ? ' · ' : null}
-                        {f.meta ? <span className="tabular-nums">{f.meta}</span> : null}
+                        ))}
                       </p>
                     ) : null}
                   </div>
@@ -216,7 +214,7 @@ function BookPage() {
                     <a
                       href={f.href}
                       download
-                      aria-label={`${t.download} · ${f.label}`}
+                      aria-label={`${t.download} ${f.label}`}
                       title={t.download}
                       className={buttonVariants({ variant: 'outline', size: 'icon' })}
                     >
@@ -236,7 +234,7 @@ function BookPage() {
             <PdfReader
               key={reading.key}
               file={reading.href}
-              title={`${book.title} · ${reading.label}`}
+              title={`${book.title} (${reading.label})`}
               rtl={isRtl(reading.language)}
               storageKey={`reader:${reading.fileKey}`}
               onClose={closeReader}
@@ -281,19 +279,13 @@ function bookFiles(book: Book) {
         edition.parts.length > 1 ? part.label : null,
       ]
         .filter(Boolean)
-        .join(' · '),
-      note: [
-        edition.localizedTitle,
-        edition.translator ? fill(t.translator, { name: edition.translator }) : null,
-      ]
-        .filter(Boolean)
-        .join(' · '),
-      meta: [
-        part.pages ? fill(t.pages, { count: part.pages }) : null,
-        part.size ? formatSize(part.size) : null,
-      ]
-        .filter(Boolean)
-        .join(' · '),
+        .join('، '),
+      details: [
+        { text: edition.localizedTitle, language: edition.language },
+        { text: edition.translator ? fill(t.translator, { name: edition.translator }) : null },
+        { text: part.pages ? fill(t.pages, { count: part.pages }) : null },
+        { text: part.size ? formatSize(part.size) : null },
+      ].filter((d) => d.text),
     }))
   })
 }

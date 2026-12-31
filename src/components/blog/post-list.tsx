@@ -18,14 +18,9 @@ export function PostList({
       {posts.map((post) => (
         <li key={post._id} className="py-8 first:pt-0">
           <article className="flex flex-col gap-3">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-              {post.categories?.length ? (
-                <>
-                  <span aria-hidden>·</span>
-                  <span>{post.categories.join('، ')}</span>
-                </>
-              ) : null}
+              {post.categories?.length ? <span>{post.categories.join('، ')}</span> : null}
             </p>
             <Heading className="text-2xl leading-snug font-bold">
               <Link
