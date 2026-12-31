@@ -80,6 +80,7 @@
   },
   "blog": {
     "empty": "لا توجد مقالات بعد",
+    "latestArticle": "أحدث مقال",
     "footnotesTitle": "الهوامش",
     "video": "فيديو",
     "backToReference": "العودة إلى موضع الهامش",
