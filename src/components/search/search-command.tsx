@@ -249,7 +249,11 @@ export function SearchCommand() {
               </InputGroupAddon>
             ) : null}
           </CommandInput>
-          <Tabs value={tab} onValueChange={(value) => setTab(value as SearchTab)}>
+          <Tabs
+            value={tab}
+            onValueChange={(value) => setTab(value as SearchTab)}
+            className="min-h-0 flex-1"
+          >
             <div className="px-1 pt-2">
               <TabsList className="w-full">
                 {TAB_ORDER.map((candidate) => (
@@ -264,12 +268,12 @@ export function SearchCommand() {
               </TabsList>
             </div>
 
-            <CommandList className="h-[min(25rem,60svh)] max-h-[min(25rem,60svh)] sm:h-[min(30rem,68svh)] sm:max-h-[min(30rem,68svh)]">
+            <CommandList className="max-h-none flex-1 sm:flex-none sm:h-[min(30rem,68svh)] sm:max-h-[min(30rem,68svh)]">
               {isPending ? (
                 <SearchLoadingView tab={tab} />
               ) : (
                 <CommandEmpty>
-                  <div className="flex min-h-[min(22rem,calc(60svh_-_3rem))] flex-col items-center justify-center sm:min-h-[min(27rem,calc(68svh_-_3rem))]">
+                  <div className="flex flex-col items-center justify-center sm:min-h-[min(27rem,calc(68svh_-_3rem))]">
                     {renderEmpty()}
                   </div>
                 </CommandEmpty>

@@ -11,3 +11,9 @@ Do not separate two pieces of text or UI with a dot: not `·`, `•`, `∙`, `�
 Separate them with space, put them on their own lines, or write them as one phrase. Do not swap the dot for another ornamental character.
 
 Bullets that mark the items of a real list are not dividers and are fine.
+
+### Keep input text at least 16px
+
+Every text-entry or editable control (`<input>`, `<textarea>`, `<select>`, and `contenteditable` elements) must have a computed `font-size` of at least `16px` — or whatever minimum is needed so mobile browsers (notably iOS Safari) do not auto-zoom the viewport on focus.
+
+In this theme (`src/styles.css`), `text-sm` is `1rem` (`16px`) and meets the minimum; `text-xs` (`0.9375rem` / `15px`) does not and must not be used on inputs. Do not work around auto-zoom by disabling user zoom in the viewport meta tag.

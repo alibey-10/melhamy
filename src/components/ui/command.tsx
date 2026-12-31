@@ -1,5 +1,7 @@
 import * as React from 'react'
 import { Command as CommandPrimitive } from 'cmdk'
+import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
+import { useMediaQuery } from '@base-ui/react/unstable-use-media-query'
 import { cn } from 'cn'
 
 import {
@@ -9,6 +11,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer'
 import { InputGroup, InputGroupAddon } from '@/components/ui/input-group'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { SearchIcon, Tick02Icon } from '@hugeicons/core-free-icons'
@@ -26,6 +35,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
   )
 }
 
+/** A dialog from the `sm` breakpoint up, and a bottom drawer below it. */
 function CommandDialog({
   title = 'Command Palette',
   description = 'Search for a command to run...',
@@ -33,13 +43,34 @@ function CommandDialog({
   className,
   showCloseButton = false,
   ...props
-}: Omit<React.ComponentProps<typeof Dialog>, 'children'> & {
+}: {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   title?: string
   description?: string
   className?: string
   showCloseButton?: boolean
   children: React.ReactNode
 }) {
+  const isMobile = useMediaQuery('(width < 40rem)', {})
+
+  if (isMobile) {
+    return (
+      <Drawer showSwipeHandle {...props}>
+        {/* Sets `--drawer-keyboard-inset`, so the content ends where the on-screen keyboard starts. */}
+        <DrawerPrimitive.VirtualKeyboardProvider>
+          <DrawerContent className="[--drawer-content-height:100dvh]">
+            <DrawerHeader className="sr-only">
+              <DrawerTitle>{title}</DrawerTitle>
+              <DrawerDescription>{description}</DrawerDescription>
+            </DrawerHeader>
+            <div className="min-h-0 flex-1 pb-[var(--drawer-keyboard-inset,0px)]">{children}</div>
+          </DrawerContent>
+        </DrawerPrimitive.VirtualKeyboardProvider>
+      </Drawer>
+    )
+  }
+
   return (
     <Dialog {...props}>
       <DialogHeader className="sr-only">
@@ -65,7 +96,7 @@ function CommandInput({
 }) {
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none!">
+      <InputGroup className="h-10! rounded-lg! border-input/30 bg-input/30 shadow-none! sm:h-8!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
