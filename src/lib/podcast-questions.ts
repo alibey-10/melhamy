@@ -32,6 +32,13 @@ export type WriteUpBody = {
 /** A question's full write-up. */
 export type Question = QuestionSummary & WriteUpBody
 
+export type QuestionTranscriptBounds = {
+  episode: number
+  start: number
+  /** Start of the next question in the same episode, or `undefined` to include through the end. */
+  sliceEnd?: number
+}
+
 export const QUESTIONS: readonly QuestionSummary[] = [...index].sort((a, b) => a.number - b.number)
 
 /** Each question file, loaded on demand so a question page only ships its own answer. */
@@ -59,5 +66,21 @@ export async function findQuestion(number: number) {
   const i = QUESTIONS.findIndex((q) => q.number === number)
   const load = files[questionFile(number)]
   if (i === -1 || !load) return null
-  return { question: await load(), prev: link(QUESTIONS[i - 1]), next: link(QUESTIONS[i + 1]) }
+  const question = await load()
+  let sliceEnd: number | undefined
+  for (const candidate of QUESTIONS) {
+    if (
+      candidate.episode === question.episode &&
+      candidate.start > question.start &&
+      (sliceEnd === undefined || candidate.start < sliceEnd)
+    ) {
+      sliceEnd = candidate.start
+    }
+  }
+  const transcript: QuestionTranscriptBounds = {
+    episode: question.episode,
+    start: question.start,
+    sliceEnd,
+  }
+  return { question, prev: link(QUESTIONS[i - 1]), next: link(QUESTIONS[i + 1]), transcript }
 }

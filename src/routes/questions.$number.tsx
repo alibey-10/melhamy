@@ -13,7 +13,6 @@ import {
 import { NAV_URLS, QUESTIONS_LIST_URL, questionPath } from '@/constants/urls'
 import { content } from '@/content'
 import { fill } from '@/lib/format'
-import { axisAnchor, axisOf } from '@/lib/question-axes'
 import type { Question, QuestionLink } from '@/lib/podcast-questions'
 import { PERSON_ID, WEBSITE_ID, absoluteUrl, breadcrumbLd, seo } from '@/lib/seo'
 
@@ -73,9 +72,8 @@ function questionSeo(q: Question) {
 }
 
 function QuestionPage() {
-  const { question: q, prev, next } = Route.useLoaderData()
+  const { question: q, prev, next, transcript } = Route.useLoaderData()
   const label = fill(t.questionLabel, { number: q.number })
-  const axis = axisOf(q.number)
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
@@ -101,18 +99,14 @@ function QuestionPage() {
       <AxisNav question={q.number} />
       <div className="max-w-3xl min-w-0 lg:col-start-2">
         <WriteUpArticle
+          key={q.number}
           writeUp={q}
           label={label}
           copy={t}
-          meta={
-            <Link
-              to="/questions/list"
-              hash={axisAnchor(axis)}
-              className="link-hover hover:text-primary"
-            >
-              {fill(t.questionAxis, { axis: q.axis })}
-            </Link>
-          }
+          hideWatchHeading
+          hideHeaderDivider
+          hideSummaryBorder
+          transcript={transcript}
         />
 
         <WriteUpPager
