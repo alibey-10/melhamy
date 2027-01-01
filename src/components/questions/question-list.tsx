@@ -22,13 +22,10 @@ export function QuestionList() {
             id={id}
             data-axis={axis.number}
             aria-labelledby={`${id}-title`}
-            className="scroll-mt-32 lg:scroll-mt-24"
+            className="scroll-mt-48 lg:scroll-mt-36"
           >
-            <h2 id={`${id}-title`} className="mb-2 flex flex-col gap-1">
-              <span className="text-sm font-semibold text-copper">
-                {fill(t.axisLabel, { number: axis.number })}
-              </span>
-              <span className="text-2xl font-semibold text-primary sm:text-3xl">{axis.name}</span>
+            <h2 id={`${id}-title`} className="mb-2 text-2xl font-semibold text-primary sm:text-3xl">
+              {axis.name}
             </h2>
             <ol className="divide-y divide-border border-y border-border">
               {questions.map((q) => (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from 'cn'
 
 import { Button } from '@/components/ui/button'
@@ -26,6 +26,7 @@ export type QuestionTranscriptProps = {
   onSeek: (seconds: number) => void
   /** Optional preloaded cues (used by tests to render without fetching). */
   initialCues?: readonly TranscriptCue[]
+  autoScrollToActive?: boolean
 }
 
 /** Lazy-loaded video transcript panel showing grouped cues whose whole rows seek the player. */
@@ -36,12 +37,15 @@ export function QuestionTranscript({
   activeSec,
   onSeek,
   initialCues,
+  autoScrollToActive = false,
 }: QuestionTranscriptProps) {
   const [cues, setCues] = useState<readonly TranscriptCue[] | null>(
     () => initialCues ?? getCachedEpisodeTranscript(episode) ?? null,
   )
   const [error, setError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
+  const activeButtonRef = useRef<HTMLButtonElement | null>(null)
+  const didAutoScrollRef = useRef(false)
 
   useEffect(() => {
     if (initialCues) return
@@ -68,6 +72,12 @@ export function QuestionTranscript({
   const questionCues = cues ? sliceTranscript(cues, start, sliceEnd) : []
   const visibleCues = groupTranscriptCues(questionCues)
   const activeIndex = findActiveCueIndex(visibleCues, activeSec, start)
+
+  useEffect(() => {
+    if (!autoScrollToActive || !cues || didAutoScrollRef.current || activeIndex < 0) return
+    didAutoScrollRef.current = true
+    activeButtonRef.current?.scrollIntoView?.({ block: 'center', behavior: 'instant' })
+  }, [autoScrollToActive, cues, activeIndex])
 
   function retry() {
     setError(false)
@@ -113,6 +123,7 @@ export function QuestionTranscript({
                 return (
                   <li key={`${cue.seconds}-${index}`}>
                     <button
+                      ref={isActive ? activeButtonRef : undefined}
                       type="button"
                       onClick={() => onSeek(cue.seconds)}
                       aria-current={isActive ? 'true' : undefined}
