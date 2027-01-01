@@ -83,29 +83,15 @@ function SiraPage() {
           <p className="mt-3 max-w-3xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
             {t.intro}
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-            {hasQuery ? null : (
-              <LessonSortControl
-                sort={sort}
-                onChange={(next) =>
-                  navigate({
-                    search: { sort: next === 'oldest' ? undefined : next },
-                    replace: true,
-                    resetScroll: false,
-                  })
-                }
-              />
-            )}
-            <a
-              href={SIRA_PLAYLIST_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="link-hover inline-flex items-center gap-2 font-medium text-primary"
-            >
-              <HugeiconsIcon icon={YoutubeIcon} className="size-5" aria-hidden />
-              {t.watchSeries}
-            </a>
-          </div>
+          <a
+            href={SIRA_PLAYLIST_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="link-hover mt-4 inline-flex items-center gap-2 font-medium text-primary"
+          >
+            <HugeiconsIcon icon={YoutubeIcon} className="size-5" aria-hidden />
+            {t.watchSeries}
+          </a>
         </header>
 
         <div className="sticky top-16 z-20 -mx-4 mb-6 bg-background/90 px-4 py-3 backdrop-blur">
@@ -139,7 +125,21 @@ function SiraPage() {
             onRetry={retry}
           />
         ) : (
-          <LessonList lessons={LESSONS} sort={sort} />
+          <>
+            <div className="mb-4 flex">
+              <LessonSortControl
+                sort={sort}
+                onChange={(next) =>
+                  navigate({
+                    search: { sort: next === 'oldest' ? undefined : next },
+                    replace: true,
+                    resetScroll: false,
+                  })
+                }
+              />
+            </div>
+            <LessonList lessons={LESSONS} sort={sort} />
+          </>
         )}
       </div>
     </div>
