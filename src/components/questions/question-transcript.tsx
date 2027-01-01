@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from 'cn'
 
 import { Button } from '@/components/ui/button'
@@ -9,10 +9,11 @@ import { fill } from '@/lib/format'
 import {
   findActiveCueIndex,
   formatTime,
-  getCachedEpisodeTranscript,
+  getCachedTranscript,
   groupTranscriptCues,
-  loadEpisodeTranscript,
+  loadTranscript,
   sliceTranscript,
+  transcriptUrl,
   type TranscriptCue,
 } from '@/lib/podcast-transcript'
 
@@ -22,10 +23,13 @@ export type QuestionTranscriptProps = {
   episode: number
   start: number
   sliceEnd?: number
+  /** Transcript file URL. Defaults to the podcast episode file for `episode`. */
+  src?: string
   activeSec: number
   onSeek: (seconds: number) => void
   /** Optional preloaded cues (used by tests to render without fetching). */
   initialCues?: readonly TranscriptCue[]
+  autoScrollToActive?: boolean
 }
 
 /** Lazy-loaded video transcript panel showing grouped cues whose whole rows seek the player. */
@@ -33,19 +37,24 @@ export function QuestionTranscript({
   episode,
   start,
   sliceEnd,
+  src,
   activeSec,
   onSeek,
   initialCues,
+  autoScrollToActive = false,
 }: QuestionTranscriptProps) {
+  const transcriptSrc = src ?? transcriptUrl(episode)
   const [cues, setCues] = useState<readonly TranscriptCue[] | null>(
-    () => initialCues ?? getCachedEpisodeTranscript(episode) ?? null,
+    () => initialCues ?? getCachedTranscript(transcriptSrc) ?? null,
   )
   const [error, setError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
+  const activeButtonRef = useRef<HTMLButtonElement | null>(null)
+  const didAutoScrollRef = useRef(false)
 
   useEffect(() => {
     if (initialCues) return
-    const cached = getCachedEpisodeTranscript(episode)
+    const cached = getCachedTranscript(transcriptSrc)
     if (cached) {
       setCues(cached)
       setError(false)
@@ -53,7 +62,7 @@ export function QuestionTranscript({
     }
     let cancelled = false
     setError(false)
-    loadEpisodeTranscript(episode)
+    loadTranscript(transcriptSrc)
       .then((loaded) => {
         if (!cancelled) setCues(loaded)
       })
@@ -63,11 +72,17 @@ export function QuestionTranscript({
     return () => {
       cancelled = true
     }
-  }, [episode, initialCues, reloadKey])
+  }, [transcriptSrc, initialCues, reloadKey])
 
   const questionCues = cues ? sliceTranscript(cues, start, sliceEnd) : []
   const visibleCues = groupTranscriptCues(questionCues)
   const activeIndex = findActiveCueIndex(visibleCues, activeSec, start)
+
+  useEffect(() => {
+    if (!autoScrollToActive || !cues || didAutoScrollRef.current || activeIndex < 0) return
+    didAutoScrollRef.current = true
+    activeButtonRef.current?.scrollIntoView?.({ block: 'center', behavior: 'instant' })
+  }, [autoScrollToActive, cues, activeIndex])
 
   function retry() {
     setError(false)
@@ -113,6 +128,7 @@ export function QuestionTranscript({
                 return (
                   <li key={`${cue.seconds}-${index}`}>
                     <button
+                      ref={isActive ? activeButtonRef : undefined}
                       type="button"
                       onClick={() => onSeek(cue.seconds)}
                       aria-current={isActive ? 'true' : undefined}

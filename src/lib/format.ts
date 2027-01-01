@@ -3,6 +3,23 @@ export function fill(template: string, values: Record<string, string | number>) 
   return template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''))
 }
 
+export type ArabicCountForms = {
+  one: string
+  two: string
+  few: string
+  many: string
+  other: string
+}
+
+const arabicPluralRules = new Intl.PluralRules('ar')
+
+/** Formats a count with Arabic plural rules using `{count}` templates. */
+export function formatArabicCount(count: number, forms: ArabicCountForms): string {
+  const category = arabicPluralRules.select(count)
+  const template = category === 'zero' ? forms.other : forms[category]
+  return fill(template, { count })
+}
+
 /** File size like "3.5 MB", isolated left-to-right so it doesn't flip to "MB 3.5" in Arabic text. */
 export function formatSize(bytes: number) {
   return `\u2066${(bytes / 1048576).toFixed(1)} MB\u2069`

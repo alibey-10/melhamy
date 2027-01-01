@@ -19,15 +19,29 @@ const AXIS_EASE = [0.16, 1, 0.3, 1] as const
  * and lists its questions, and clicking an axis opens its first question. With `spy`, the
  * highlight follows the axis section being read on the `/questions/list` page instead.
  */
-export function AxisNav({ question, spy = false }: { question?: number; spy?: boolean }) {
-  const spied = useVisibleAxis(spy)
-  const active = spy ? spied : question && axisOf(question)
+export function AxisNav({
+  question,
+  spy = false,
+  activeSearch = false,
+}: {
+  question?: number
+  spy?: boolean
+  activeSearch?: boolean
+}) {
+  const spied = useVisibleAxis(spy && !activeSearch)
+  const active = activeSearch ? undefined : spy ? spied : question && axisOf(question)
   const activeAxis = AXES.find((a) => a.number === active)
 
   return (
     <SeriesNav title={t.axesTitle} openLabel={t.axesOpen} current={activeAxis?.name}>
       {(onNavigate) => (
-        <AxisList active={active} showQuestions={!spy} onListPage={spy} onNavigate={onNavigate} />
+        <AxisList
+          active={active}
+          showQuestions={!spy}
+          onListPage={spy}
+          activeSearch={activeSearch}
+          onNavigate={onNavigate}
+        />
       )}
     </SeriesNav>
   )
@@ -37,11 +51,13 @@ function AxisList({
   active,
   showQuestions,
   onListPage,
+  activeSearch,
   onNavigate,
 }: {
   active?: number
   showQuestions: boolean
   onListPage: boolean
+  activeSearch: boolean
   onNavigate?: () => void
 }) {
   const reduceMotion = useReducedMotion() ?? false
@@ -86,7 +102,11 @@ function AxisList({
         return (
           <li key={axis.number}>
             {onListPage ? (
-              <a href={`#${axisAnchor(axis.number)}`} {...props} />
+              activeSearch ? (
+                <Link to="/questions/list" search={{}} hash={axisAnchor(axis.number)} {...props} />
+              ) : (
+                <a href={`#${axisAnchor(axis.number)}`} {...props} />
+              )
             ) : (
               <Link to="/questions/$number" params={{ number: String(firstQuestion) }} {...props} />
             )}

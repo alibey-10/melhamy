@@ -19,6 +19,10 @@ import { PERSON_ID, WEBSITE_ID, absoluteUrl, breadcrumbLd, seo } from '@/lib/seo
 const t = content.questions
 
 export const Route = createFileRoute('/questions/$number')({
+  validateSearch: (search: Record<string, unknown>): { t?: number } => {
+    const raw = Number(search.t)
+    return Number.isFinite(raw) && raw >= 0 ? { t: Math.floor(raw) } : {}
+  },
   loader: async ({ params }) => {
     if (!/^\d+$/.test(params.number)) throw notFound()
     // Imported here, not at the top, so the question index stays out of the entry chunk.
@@ -73,6 +77,7 @@ function questionSeo(q: Question) {
 
 function QuestionPage() {
   const { question: q, prev, next, transcript } = Route.useLoaderData()
+  const { t: startAt } = Route.useSearch()
   const label = fill(t.questionLabel, { number: q.number })
 
   return (
@@ -99,7 +104,7 @@ function QuestionPage() {
       <AxisNav question={q.number} />
       <div className="max-w-3xl min-w-0 lg:col-start-2">
         <WriteUpArticle
-          key={q.number}
+          key={`${q.number}-${startAt ?? ''}`}
           writeUp={q}
           label={label}
           copy={t}
@@ -107,6 +112,7 @@ function QuestionPage() {
           hideHeaderDivider
           hideSummaryBorder
           transcript={transcript}
+          initialTime={startAt}
         />
 
         <WriteUpPager

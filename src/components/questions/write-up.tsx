@@ -31,6 +31,7 @@ export function WriteUpArticle({
   hideHeaderDivider = false,
   hideSummaryBorder = false,
   transcript,
+  initialTime,
 }: {
   writeUp: WriteUp
   /** Such as «السؤال 5». */
@@ -46,11 +47,14 @@ export function WriteUpArticle({
   hideSummaryBorder?: boolean
   /** When set, shows the written answer and the lazy-loaded transcript in tabs below the video. */
   transcript?: QuestionTranscriptBounds
+  /** Deep-linked timestamp in seconds; opens the transcript tab and seeds the player start time. */
+  initialTime?: number
 }) {
   const t = { ...content.questions, ...copy }
+  const effectiveStart = initialTime ?? q.start
   const playerRef = useRef<HTMLElement>(null)
   const [seek, setSeek] = useState<{ seconds: number; seq: number } | undefined>()
-  const [activeSec, setActiveSec] = useState(q.start)
+  const [activeSec, setActiveSec] = useState(effectiveStart)
 
   function handleSeek(seconds: number) {
     setActiveSec(seconds)
@@ -178,14 +182,14 @@ export function WriteUpArticle({
         <YouTubeEmbed
           url={`https://youtu.be/${q.videoId}`}
           title={`${label}: ${q.question}`}
-          start={q.start}
+          start={effectiveStart}
           facade
           seek={seek}
         />
       </section>
 
       {transcript ? (
-        <Tabs defaultValue="summary" className="mt-10">
+        <Tabs defaultValue={initialTime !== undefined ? 'transcript' : 'summary'} className="mt-10">
           <div className="overflow-x-auto border-b border-border">
             <TabsList variant="line">
               <TabsTrigger value="summary">
@@ -206,8 +210,10 @@ export function WriteUpArticle({
               episode={transcript.episode}
               start={transcript.start}
               sliceEnd={transcript.sliceEnd}
+              src={transcript.src}
               activeSec={activeSec}
               onSeek={handleSeek}
+              autoScrollToActive={initialTime !== undefined}
             />
           </TabsContent>
         </Tabs>

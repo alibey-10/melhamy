@@ -42,15 +42,27 @@ function SeriesPage() {
         <p className="mt-3 max-w-3xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
           {t.seriesIntro}
         </p>
-        <a
-          href={`https://www.youtube.com/playlist?list=${podcast.playlistId}`}
-          target="_blank"
-          rel="noreferrer"
-          className="link-hover mt-4 inline-flex items-center gap-2 font-medium text-primary"
-        >
-          <HugeiconsIcon icon={YoutubeIcon} className="size-5" aria-hidden />
-          {t.playlist}
-        </a>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Button size="lg" nativeButton={false} render={<Link to="/questions/list" />}>
+            {t.readQuestions}
+            <HugeiconsIcon icon={ArrowLeft01Icon} data-icon="inline-end" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="lg"
+            nativeButton={false}
+            render={
+              <a
+                href={`https://www.youtube.com/playlist?list=${podcast.playlistId}`}
+                target="_blank"
+                rel="noreferrer"
+              />
+            }
+          >
+            <HugeiconsIcon icon={YoutubeIcon} data-icon="inline-start" aria-hidden="true" />
+            {t.playlist}
+          </Button>
+        </div>
       </header>
 
       <PodcastStats />

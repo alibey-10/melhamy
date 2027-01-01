@@ -19,6 +19,10 @@ import type { Lesson, LessonLink } from '@/lib/sira-lessons'
 const t = content.sira
 
 export const Route = createFileRoute('/sira/$number')({
+  validateSearch: (search: Record<string, unknown>): { t?: number } => {
+    const raw = Number(search.t)
+    return Number.isFinite(raw) && raw >= 0 ? { t: Math.floor(raw) } : {}
+  },
   loader: async ({ params }) => {
     if (!/^\d+$/.test(params.number)) throw notFound()
     // Imported here, not at the top, so the lesson index stays out of the entry chunk.
@@ -66,7 +70,8 @@ function lessonSeo(l: Lesson) {
 }
 
 function LessonPage() {
-  const { lesson, prev, next } = Route.useLoaderData()
+  const { lesson, prev, next, transcript } = Route.useLoaderData()
+  const { t: startAt } = Route.useSearch()
   const label = fill(t.lessonLabel, { number: lesson.number })
 
   return (
@@ -88,7 +93,15 @@ function LessonPage() {
       </Breadcrumb>
       <LessonNav lesson={lesson.number} />
       <div className="max-w-3xl min-w-0 lg:col-start-2">
-        <WriteUpArticle writeUp={lesson} label={label} copy={t} hideWatchHeading />
+        <WriteUpArticle
+          key={`${lesson.number}-${startAt ?? ''}`}
+          writeUp={lesson}
+          label={label}
+          copy={t}
+          hideWatchHeading
+          transcript={transcript}
+          initialTime={startAt}
+        />
 
         <WriteUpPager
           label={t.title}

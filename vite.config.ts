@@ -12,6 +12,12 @@ import tailwindcss from '@tailwindcss/vite'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 
+import {
+  getQuestionsTranscriptItems,
+  getSiraTranscriptItems,
+  transcriptSearchIndexPlugin,
+} from './scripts/transcript-search-index'
+
 // PDF.js data files the book reader loads at runtime (see src/components/books/pdf-reader.tsx):
 // CMaps and standard fonts for Arabic and other non-Latin text, plus WASM image decoders.
 // Served from /pdfjs/ on our own origin instead of a third-party CDN.
@@ -79,8 +85,26 @@ const config = defineConfig({
                   name: `${path.basename(path.dirname(fullPath))}.txt`,
                 }),
               },
+              {
+                src: 'src/content/sira-episodes/[0-9][0-9][0-9]/transcript.txt',
+                dest: 'transcripts/sira',
+                rename: (_name: string, _ext: string, fullPath: string) => ({
+                  stripBase: true as const,
+                  name: `${path.basename(path.dirname(fullPath))}.txt`,
+                }),
+              },
             ],
           }),
+          transcriptSearchIndexPlugin([
+            {
+              fileName: 'transcripts/questions-index.json',
+              getItems: getQuestionsTranscriptItems,
+            },
+            {
+              fileName: 'transcripts/sira-index.json',
+              getItems: getSiraTranscriptItems,
+            },
+          ]),
           tanstackStart(),
           viteReact(),
           babel({ presets: [reactCompilerPreset()] }),

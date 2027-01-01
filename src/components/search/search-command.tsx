@@ -11,6 +11,7 @@ import {
 } from '@hugeicons/core-free-icons'
 
 import { BookCover } from '@/components/books/book-cover'
+import { HighlightText } from '@/components/search/highlight-text'
 import { SearchEmptyView } from '@/components/search/search-empty-view'
 import { SearchInitialView } from '@/components/search/search-initial-view'
 import { SearchLoadingView } from '@/components/search/search-loading-view'
@@ -30,9 +31,10 @@ import { InputGroupAddon, InputGroupButton } from '@/components/ui/input-group'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { YouTubeThumbnail } from '@/components/youtube-thumbnail'
 import { content } from '@/content'
-import { highlightPattern } from '@/lib/arabic-search'
 import { fill, formatDate } from '@/lib/format'
 import { type SearchKind, type SearchResults, searchContent, toWords } from '@/sanity/search'
+
+export { HighlightText }
 
 const t = content.search
 
@@ -413,26 +415,6 @@ export function SearchCommand() {
           </Tabs>
         </Command>
       </CommandDialog>
-    </>
-  )
-}
-
-/** Text with the searched words emphasised. */
-export function HighlightText({ text, words }: { text: string; words: string[] }) {
-  const pattern = highlightPattern(words)
-  const parts = pattern ? text.split(pattern) : [text]
-  return (
-    <>
-      {parts.map((part, i) =>
-        // `split` with a capture group puts the matches at odd indexes.
-        i % 2 === 1 ? (
-          <mark key={i} className="rounded-[3px] bg-highlight text-highlight-foreground">
-            {part}
-          </mark>
-        ) : (
-          part
-        ),
-      )}
     </>
   )
 }

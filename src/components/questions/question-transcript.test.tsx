@@ -59,6 +59,22 @@ describe('WriteUpArticle transcript tabs', () => {
     expect(html).not.toContain('role="tablist"')
     expect(html).not.toContain(content.questions.transcriptTab)
   })
+
+  test('activates transcript tab when initialTime is provided', () => {
+    const html = renderToStaticMarkup(
+      <WriteUpArticle
+        writeUp={sampleWriteUp}
+        label="السؤال 1"
+        copy={content.questions}
+        transcript={{ episode: 1, start: 506, sliceEnd: 1607 }}
+        initialTime={540}
+      />,
+    )
+
+    expect(html).toMatch(
+      /<button[^>]*role="tab"[^>]*aria-selected="true"[^>]*>[^<]*<svg[\s\S]*?<\/svg>التفريغ النصي<\/button>/,
+    )
+  })
 })
 
 describe('QuestionTranscript', () => {
