@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Cancel01Icon, Menu01Icon } from '@hugeicons/core-free-icons'
 
@@ -7,24 +7,12 @@ import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { HOME_URL, NAV_ORDER, NAV_URLS } from '@/constants/urls'
 import { content } from '@/content'
+import { THEME_KEYS, useTheme } from '@/hooks/use-theme'
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
-  const [dark, setDark] = useState(false)
+  const { theme, toggleTheme } = useTheme()
   const { site, header, nav } = content
-
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains('dark'))
-  }, [])
-
-  function toggleTheme() {
-    const next = !dark
-    setDark(next)
-    document.documentElement.classList.toggle('dark', next)
-    try {
-      localStorage.setItem('theme', next ? 'dark' : 'light')
-    } catch {}
-  }
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
@@ -58,10 +46,11 @@ export function SiteHeader() {
           <SearchCommand />
 
           <ThemeToggle
-            toggled={dark}
+            toggled={theme === 'dark'}
             onClick={toggleTheme}
-            title={header.toggleTheme}
+            title={`${header.toggleTheme} (${THEME_KEYS})`}
             aria-label={header.toggleTheme}
+            aria-keyshortcuts={THEME_KEYS}
           />
 
           <Button

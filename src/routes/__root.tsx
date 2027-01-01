@@ -6,6 +6,7 @@ import { NotFound } from '@/components/layout/not-found'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
 import { content } from '@/content'
+import { ThemeKeeper } from '@/hooks/use-theme'
 import { SANITY_STUDIO_BASE_PATH } from '@/sanity/env'
 
 import appCss from '../styles.css?url'
@@ -64,6 +65,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           children
         ) : (
           <>
+            <ThemeKeeper />
             <SiteHeader />
             <main className="flex-1">{children}</main>
             <SiteFooter />
