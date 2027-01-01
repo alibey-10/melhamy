@@ -1,5 +1,6 @@
 import index from '@/content/sira/index.json'
-import type { WriteUpBody } from '@/lib/podcast-questions'
+import type { QuestionTranscriptBounds, WriteUpBody } from '@/lib/podcast-questions'
+import { siraTranscriptUrl } from '@/lib/podcast-transcript'
 
 /**
  * The «السيرة النبوية» lessons, written up from the episode transcripts like the podcast
@@ -71,5 +72,11 @@ export async function findLesson(number: number) {
   const i = LESSONS.findIndex((l) => l.number === number)
   const load = files[`/src/content/sira/${String(number).padStart(3, '0')}.json`]
   if (i === -1 || !load) return null
-  return { lesson: await load(), prev: link(LESSONS[i - 1]), next: link(LESSONS[i + 1]) }
+  const lesson = await load()
+  const transcript: QuestionTranscriptBounds = {
+    episode: lesson.number,
+    start: lesson.start,
+    src: siraTranscriptUrl(lesson.number),
+  }
+  return { lesson, prev: link(LESSONS[i - 1]), next: link(LESSONS[i + 1]), transcript }
 }

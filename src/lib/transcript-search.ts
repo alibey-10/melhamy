@@ -50,6 +50,7 @@ export type TranscriptSearchResult = {
 
 export const MAX_TRANSCRIPT_QUERY_LENGTH = 100
 export const QUESTIONS_TRANSCRIPT_INDEX_URL = '/transcripts/questions-index.json'
+export const SIRA_TRANSCRIPT_INDEX_URL = '/transcripts/sira-index.json'
 
 const MAX_FALLBACK_HITS = 5
 

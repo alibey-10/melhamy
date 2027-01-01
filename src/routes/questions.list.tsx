@@ -25,7 +25,6 @@ function resolveQuestionItem(id: number) {
     number: item.number,
     label: fill(t.questionLabel, { number: item.number }),
     title: item.question,
-    meta: item.axis,
     itemLink: linkOptions({
       to: '/questions/$number',
       params: { number: String(item.number) },

@@ -19,7 +19,6 @@ export type TranscriptSearchItemMeta = {
   number: number
   label: string
   title: string
-  meta?: string
   itemLink: LinkProps
   cueLink: (seconds: number) => LinkProps
 }
@@ -129,7 +128,7 @@ export function TranscriptSearchResults({
 
   return (
     <div>
-      <p className="mb-5 text-sm text-muted-foreground" aria-live="polite">
+      <p className="mb-2 text-sm text-muted-foreground" aria-live="polite">
         {fill(t.resultsSummary, {
           matches: formatArabicCount(totalMatches, t.matchCountForms),
           items: formatArabicCount(resolvedDocs.length, itemCountForms),
@@ -144,7 +143,7 @@ export function TranscriptSearchResults({
 
           return (
             <li key={doc.id} className="rounded-xl border border-border bg-card p-5">
-              <div className="flex flex-col gap-1">
+              <div>
                 <Link
                   {...meta.itemLink}
                   className="flex items-baseline gap-3 text-xl leading-snug font-semibold text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -160,13 +159,6 @@ export function TranscriptSearchResults({
                     {meta.title}
                   </span>
                 </Link>
-
-                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                  {meta.meta ? <span>{meta.meta}</span> : null}
-                  <span className="font-medium text-copper">
-                    {formatArabicCount(doc.matchCount, t.matchCountForms)}
-                  </span>
-                </p>
               </div>
 
               <ol className="mt-4 flex flex-col gap-1.5">
@@ -200,7 +192,7 @@ export function TranscriptSearchResults({
                   type="button"
                   aria-expanded={isExpanded}
                   onClick={() => toggleExpanded(doc.id)}
-                  className="mt-3 rounded-md px-2 py-1 text-sm font-medium text-primary transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="mx-auto mt-3 block rounded-md px-2 py-1 text-sm font-medium text-primary transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {isExpanded
                     ? t.showFewerMatches

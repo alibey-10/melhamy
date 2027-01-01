@@ -5,8 +5,8 @@ export type TranscriptCue = {
 
 const CUE_LINE_PATTERN = /^\[(\d+):(\d{2})(?::(\d{2}))?\]\s*(.*)$/
 
-const loadedCache = new Map<number, TranscriptCue[]>()
-const pendingCache = new Map<number, Promise<TranscriptCue[]>>()
+const loadedCache = new Map<string, TranscriptCue[]>()
+const pendingCache = new Map<string, Promise<TranscriptCue[]>>()
 
 /** Formats seconds as `M:SS` under an hour or `H:MM:SS` at an hour and above using Western digits. */
 export function formatTime(seconds: number): string {
@@ -84,35 +84,50 @@ export function findActiveCueIndex(
   return activeIndex
 }
 
-/** Static asset URL for an episode's raw transcript file. */
+/** Static asset URL for a podcast episode's raw transcript file. */
 export function transcriptUrl(episode: number): string {
   return `/transcripts/${String(episode).padStart(2, '0')}.txt`
 }
 
-/** Returns already-loaded cues for `episode`, if cached in memory. */
-export function getCachedEpisodeTranscript(episode: number): TranscriptCue[] | undefined {
-  return loadedCache.get(episode)
+/** Static asset URL for a السيرة النبوية lesson's raw transcript file. */
+export function siraTranscriptUrl(lesson: number): string {
+  return `/transcripts/sira/${String(lesson).padStart(3, '0')}.txt`
 }
 
-/** Fetches and caches an episode's parsed transcript, clearing failed requests so retries work. */
-export function loadEpisodeTranscript(episode: number): Promise<TranscriptCue[]> {
-  const cached = loadedCache.get(episode)
+/** Returns already-loaded cues for `url`, if cached in memory. */
+export function getCachedTranscript(url: string): TranscriptCue[] | undefined {
+  return loadedCache.get(url)
+}
+
+/** Returns already-loaded cues for a podcast `episode`, if cached in memory. */
+export function getCachedEpisodeTranscript(episode: number): TranscriptCue[] | undefined {
+  return getCachedTranscript(transcriptUrl(episode))
+}
+
+/** Fetches and caches a transcript by URL, clearing failed requests so retries work. */
+export function loadTranscript(url: string): Promise<TranscriptCue[]> {
+  const cached = loadedCache.get(url)
   if (cached) return Promise.resolve(cached)
 
-  const pending = pendingCache.get(episode)
+  const pending = pendingCache.get(url)
   if (pending) return pending
 
-  const promise = fetch(transcriptUrl(episode))
+  const promise = fetch(url)
     .then(async (res) => {
       if (!res.ok) throw new Error(`Failed to load transcript (${res.status})`)
       const cues = parseTranscript(await res.text())
-      loadedCache.set(episode, cues)
+      loadedCache.set(url, cues)
       return cues
     })
     .finally(() => {
-      pendingCache.delete(episode)
+      pendingCache.delete(url)
     })
 
-  pendingCache.set(episode, promise)
+  pendingCache.set(url, promise)
   return promise
+}
+
+/** Fetches and caches a podcast episode's parsed transcript, clearing failed requests so retries work. */
+export function loadEpisodeTranscript(episode: number): Promise<TranscriptCue[]> {
+  return loadTranscript(transcriptUrl(episode))
 }

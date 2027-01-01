@@ -85,6 +85,27 @@ export function getQuestionsTranscriptItems(rootDir: string): TranscriptSourceIt
   })
 }
 
+type SiraIndexEntry = {
+  number: number
+  start: number
+}
+
+export function getSiraTranscriptItems(rootDir: string): TranscriptSourceItem[] {
+  const indexPath = path.join(rootDir, 'src/content/sira/index.json')
+  const lessons = JSON.parse(fs.readFileSync(indexPath, 'utf8')) as SiraIndexEntry[]
+  const episodesDir = path.join(rootDir, 'src/content/sira-episodes')
+
+  return lessons.map((lesson) => ({
+    id: lesson.number,
+    transcriptPath: path.join(
+      episodesDir,
+      String(lesson.number).padStart(3, '0'),
+      'transcript.txt',
+    ),
+    start: lesson.start,
+  }))
+}
+
 export function transcriptSearchIndexPlugin(targets: readonly TranscriptIndexTarget[]): Plugin {
   let rootDir = process.cwd()
   const targetByPath = new Map(targets.map((target) => [`/${target.fileName}`, target]))

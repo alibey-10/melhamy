@@ -12,6 +12,7 @@ import {
 import {
   buildTranscriptDocuments,
   getQuestionsTranscriptItems,
+  getSiraTranscriptItems,
 } from '../../scripts/transcript-search-index'
 
 afterEach(() => {
@@ -202,6 +203,31 @@ describe('questions transcript search data integrity', () => {
         if (bounds.end !== undefined) {
           expect(hit.seconds).toBeLessThan(bounds.end)
         }
+      }
+    }
+  })
+})
+
+describe('sira transcript search data integrity', () => {
+  test('builds all 111 lesson docs with non-empty cues and finds known spoken phrases', () => {
+    const items = getSiraTranscriptItems(process.cwd())
+    expect(items).toHaveLength(111)
+
+    const docs = buildTranscriptDocuments(items)
+    expect(docs).toHaveLength(111)
+    for (const doc of docs) {
+      expect(doc.cues.length, `lesson ${doc.id} should have grouped cues`).toBeGreaterThan(0)
+    }
+
+    const index = createTranscriptSearchIndex(docs)
+    const lineage = searchTranscripts(index, 'نسب النبي')
+    expect(lineage.documents.map((d) => d.id)).toContain(1)
+
+    const itemById = new Map(items.map((item) => [item.id, item]))
+    for (const doc of lineage.documents) {
+      const bounds = itemById.get(doc.id)!
+      for (const hit of doc.hits) {
+        expect(hit.seconds).toBeGreaterThanOrEqual(bounds.start)
       }
     }
   })

@@ -9,10 +9,11 @@ import { fill } from '@/lib/format'
 import {
   findActiveCueIndex,
   formatTime,
-  getCachedEpisodeTranscript,
+  getCachedTranscript,
   groupTranscriptCues,
-  loadEpisodeTranscript,
+  loadTranscript,
   sliceTranscript,
+  transcriptUrl,
   type TranscriptCue,
 } from '@/lib/podcast-transcript'
 
@@ -22,6 +23,8 @@ export type QuestionTranscriptProps = {
   episode: number
   start: number
   sliceEnd?: number
+  /** Transcript file URL. Defaults to the podcast episode file for `episode`. */
+  src?: string
   activeSec: number
   onSeek: (seconds: number) => void
   /** Optional preloaded cues (used by tests to render without fetching). */
@@ -34,13 +37,15 @@ export function QuestionTranscript({
   episode,
   start,
   sliceEnd,
+  src,
   activeSec,
   onSeek,
   initialCues,
   autoScrollToActive = false,
 }: QuestionTranscriptProps) {
+  const transcriptSrc = src ?? transcriptUrl(episode)
   const [cues, setCues] = useState<readonly TranscriptCue[] | null>(
-    () => initialCues ?? getCachedEpisodeTranscript(episode) ?? null,
+    () => initialCues ?? getCachedTranscript(transcriptSrc) ?? null,
   )
   const [error, setError] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
@@ -49,7 +54,7 @@ export function QuestionTranscript({
 
   useEffect(() => {
     if (initialCues) return
-    const cached = getCachedEpisodeTranscript(episode)
+    const cached = getCachedTranscript(transcriptSrc)
     if (cached) {
       setCues(cached)
       setError(false)
@@ -57,7 +62,7 @@ export function QuestionTranscript({
     }
     let cancelled = false
     setError(false)
-    loadEpisodeTranscript(episode)
+    loadTranscript(transcriptSrc)
       .then((loaded) => {
         if (!cancelled) setCues(loaded)
       })
@@ -67,7 +72,7 @@ export function QuestionTranscript({
     return () => {
       cancelled = true
     }
-  }, [episode, initialCues, reloadKey])
+  }, [transcriptSrc, initialCues, reloadKey])
 
   const questionCues = cues ? sliceTranscript(cues, start, sliceEnd) : []
   const visibleCues = groupTranscriptCues(questionCues)

@@ -210,6 +210,7 @@ export function WriteUpArticle({
               episode={transcript.episode}
               start={transcript.start}
               sliceEnd={transcript.sliceEnd}
+              src={transcript.src}
               activeSec={activeSec}
               onSeek={handleSeek}
               autoScrollToActive={initialTime !== undefined}

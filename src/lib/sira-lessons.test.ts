@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vite-plus/test'
 
-import { LESSONS, parseSiraSort, sortLessons, type LessonSummary } from '@/lib/sira-lessons'
+import {
+  LESSONS,
+  findLesson,
+  parseSiraSort,
+  sortLessons,
+  type LessonSummary,
+} from '@/lib/sira-lessons'
+import { siraTranscriptUrl } from '@/lib/podcast-transcript'
 
 function makeLesson(number: number, published?: string): LessonSummary {
   return {
@@ -21,6 +28,18 @@ describe('LESSONS', () => {
       expect(typeof LESSONS[i].published).toBe('string')
       expect(Number.isFinite(Date.parse(LESSONS[i].published ?? ''))).toBe(true)
     }
+  })
+})
+
+describe('findLesson', () => {
+  test('returns transcript bounds pointing at the lesson transcript file', async () => {
+    const found = await findLesson(1)
+    expect(found?.transcript).toEqual({
+      episode: 1,
+      start: 270,
+      src: siraTranscriptUrl(1),
+    })
+    expect(siraTranscriptUrl(1)).toBe('/transcripts/sira/001.txt')
   })
 })
 

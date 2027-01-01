@@ -14,6 +14,7 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 
 import {
   getQuestionsTranscriptItems,
+  getSiraTranscriptItems,
   transcriptSearchIndexPlugin,
 } from './scripts/transcript-search-index'
 
@@ -84,12 +85,24 @@ const config = defineConfig({
                   name: `${path.basename(path.dirname(fullPath))}.txt`,
                 }),
               },
+              {
+                src: 'src/content/sira-episodes/[0-9][0-9][0-9]/transcript.txt',
+                dest: 'transcripts/sira',
+                rename: (_name: string, _ext: string, fullPath: string) => ({
+                  stripBase: true as const,
+                  name: `${path.basename(path.dirname(fullPath))}.txt`,
+                }),
+              },
             ],
           }),
           transcriptSearchIndexPlugin([
             {
               fileName: 'transcripts/questions-index.json',
               getItems: getQuestionsTranscriptItems,
+            },
+            {
+              fileName: 'transcripts/sira-index.json',
+              getItems: getSiraTranscriptItems,
             },
           ]),
           tanstackStart(),

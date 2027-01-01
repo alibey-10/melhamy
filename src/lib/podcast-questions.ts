@@ -37,6 +37,8 @@ export type QuestionTranscriptBounds = {
   start: number
   /** Start of the next question in the same episode, or `undefined` to include through the end. */
   sliceEnd?: number
+  /** Transcript file URL. Podcast episodes use `/transcripts/NN.txt` when this is omitted. */
+  src?: string
 }
 
 export const QUESTIONS: readonly QuestionSummary[] = [...index].sort((a, b) => a.number - b.number)

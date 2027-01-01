@@ -20,6 +20,7 @@ import {
   type TranscriptSearchItemMeta,
 } from '@/components/search/transcript-search-results'
 import { content } from '@/content'
+import podcast from '@/content/podcast.json'
 import { useTranscriptSearch } from '@/hooks/use-transcript-search'
 import { fill, formatArabicCount } from '@/lib/format'
 import {
@@ -28,7 +29,9 @@ import {
   searchTranscripts,
   serializeTranscriptIndex,
 } from '@/lib/transcript-search'
+import { Route as QuestionsIndexRoute } from '@/routes/questions.index'
 import { Route as QuestionsListRoute } from '@/routes/questions.list'
+import { Route as SiraIndexRoute } from '@/routes/sira.index'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -99,7 +102,6 @@ function makeMeta(id: number): TranscriptSearchItemMeta {
     number: id,
     label: fill(content.questions.questionLabel, { number: id }),
     title: `عنوان السؤال ${id}`,
-    meta: 'مدخل إلى علم التاريخ',
     itemLink: linkOptions({ to: '/questions/$number', params: { number: String(id) } }),
     cueLink: (seconds: number) =>
       linkOptions({
@@ -461,5 +463,103 @@ describe('WriteUpArticle deep-link player start', () => {
     expect(iframe?.getAttribute('src')).toBe(
       'https://www.youtube-nocookie.com/embed/LZtxtXkS9Mw?autoplay=1&start=540',
     )
+  })
+})
+
+describe('SeriesPage header actions', () => {
+  test('renders a primary CTA to /questions/list and a ghost YouTube playlist button', async () => {
+    const SeriesPage = QuestionsIndexRoute.options.component!
+    const rootRoute = createRootRoute()
+    const indexRoute = createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/questions',
+      component: SeriesPage,
+    })
+    const listRoute = createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/questions/list',
+      component: () => <p>list</p>,
+    })
+    const router = createRouter({
+      routeTree: rootRoute.addChildren([indexRoute, listRoute]),
+      history: createMemoryHistory({ initialEntries: ['/questions'] }),
+      isServer: true,
+    })
+    await router.load()
+
+    const html = renderToStaticMarkup(<RouterProvider router={router} />)
+    const headerMatch = /<header\b[^>]*>([\s\S]*?)<\/header>/.exec(html)
+    expect(headerMatch).not.toBeNull()
+    const headerHtml = headerMatch![1]
+
+    expect(headerHtml).not.toMatch(/[·•∙⋅]/)
+
+    const anchors = headerHtml.match(/<a\b[^>]*>[\s\S]*?<\/a>/g) ?? []
+    expect(anchors).toHaveLength(2)
+
+    expect(anchors[0]).toContain('data-slot="button"')
+    expect(anchors[0]).toContain('bg-primary')
+    expect(anchors[0]).toContain('href="/questions/list"')
+    expect(anchors[0]).toContain(content.podcast.readQuestions)
+
+    expect(anchors[1]).toContain('data-slot="button"')
+    expect(anchors[1]).toContain('hover:bg-muted')
+    expect(anchors[1]).not.toContain('bg-primary')
+    expect(anchors[1]).toContain(
+      `href="https://www.youtube.com/playlist?list=${podcast.playlistId}"`,
+    )
+    expect(anchors[1]).toContain(content.podcast.playlist)
+  })
+})
+
+describe('SiraPage transcript search', () => {
+  test('renders a sticky search box and swaps the lesson list for results when q is set', async () => {
+    const SiraPage = SiraIndexRoute.options.component!
+    const rootRoute = createRootRoute()
+    const indexRoute = createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/sira',
+      validateSearch: (search: Record<string, unknown>): { sort?: 'newest'; q?: string } => {
+        const sort = search.sort === 'newest' ? 'newest' : undefined
+        const q = typeof search.q === 'string' ? search.q.trim() : ''
+        return {
+          ...(sort ? { sort } : {}),
+          ...(q ? { q } : {}),
+        }
+      },
+      component: SiraPage,
+    })
+    const lessonRoute = createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/sira/$number',
+      component: () => <p>lesson</p>,
+    })
+    const router = createRouter({
+      routeTree: rootRoute.addChildren([indexRoute, lessonRoute]),
+      history: createMemoryHistory({ initialEntries: ['/sira'] }),
+      isServer: true,
+    })
+    await router.load()
+
+    const html = renderToStaticMarkup(<RouterProvider router={router} />)
+    expect(html).toContain('form role="search"')
+    expect(html).toContain(content.sira.searchPlaceholder)
+    expect(html).toContain(content.sira.watchSeries)
+    expect(html).toContain(content.sira.sortOldest)
+    const wrapperMatch = /<div\b([^>]*)><form role="search"/.exec(html)
+    expect(wrapperMatch).not.toBeNull()
+    expect(wrapperMatch![1]).toContain('sticky')
+    expect(wrapperMatch![1]).toContain('top-16')
+    expect(html).not.toMatch(/[·•∙⋅]/)
+
+    const searchRouter = createRouter({
+      routeTree: rootRoute.addChildren([indexRoute, lessonRoute]),
+      history: createMemoryHistory({ initialEntries: ['/sira?q=نسب'] }),
+      isServer: true,
+    })
+    await searchRouter.load()
+    const searchHtml = renderToStaticMarkup(<RouterProvider router={searchRouter} />)
+    expect(searchHtml).toContain(content.transcriptSearch.loading)
+    expect(searchHtml).not.toContain('ماذا نستفيد من حفظ نسب النبي')
   })
 })
