@@ -6,9 +6,12 @@ import { useState, type ReactNode } from 'react'
 import type { Swiper as SwiperInstance } from 'swiper'
 import { EffectCoverflow, Keyboard, Pagination } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
+import { Button } from '@/components/ui/button'
 import 'swiper/css'
 import 'swiper/css/effect-coverflow'
 import 'swiper/css/pagination'
+
+const PAGINATION_HEIGHT = 48
 
 /**
  * Coverflow carousel, adapted from Skiper UI's Skiper 49 (`Carousel_003`):
@@ -49,58 +52,89 @@ export function CoverflowCarousel({
   className?: string
 }) {
   const [swiper, setSwiper] = useState<SwiperInstance | null>(null)
+  const [edge, setEdge] = useState({ beginning: true, end: slides.length <= 1 })
   const reduceMotion = useReducedMotion()
+  const hasNavigation = showNavigation && slides.length > 1
+
+  const syncEdge = (instance: SwiperInstance) => {
+    setEdge({ beginning: instance.isBeginning, end: instance.isEnd })
+  }
 
   return (
     <motion.div
       initial={reduceMotion ? false : { opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className={cn('relative w-full', className)}
+      className={cn(
+        'relative w-full',
+        hasNavigation &&
+          'grid grid-cols-2 items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-3 sm:gap-y-0 md:gap-x-4',
+        className,
+      )}
     >
-      <Swiper
-        effect="coverflow"
-        grabCursor
-        centeredSlides
-        slidesPerView="auto"
-        loop={loop}
-        keyboard={{ enabled: true }}
-        speed={reduceMotion ? 0 : 300}
-        coverflowEffect={{ rotate: 40, stretch: 0, depth: 100, modifier: 1, slideShadows }}
-        pagination={showPagination ? { clickable: true } : false}
-        modules={[EffectCoverflow, Keyboard, Pagination]}
-        onSwiper={(instance) => {
-          setSwiper(instance)
-          onSwiper?.(instance)
-        }}
-        onRealIndexChange={(instance) => onActiveIndexChange?.(instance.realIndex)}
-        className="w-full [--swiper-pagination-bullet-inactive-color:var(--muted-foreground)] [--swiper-pagination-color:var(--primary)]"
-        style={{ height: slideHeight + (showPagination ? 50 : 0) }}
+      <div
+        className={cn(
+          'min-w-0',
+          hasNavigation && 'col-span-2 row-start-1 sm:col-span-1 sm:col-start-2',
+        )}
       >
-        {slides.map((slide) => (
-          <SwiperSlide
-            key={slide.key}
-            className={slideClassName}
-            style={{ width: slideWidth, height: slideHeight }}
-          >
-            {slide.content}
-          </SwiperSlide>
-        ))}
-      </Swiper>
-
-      {showNavigation ? (
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-1"
-          style={{ height: slideHeight }}
+        <Swiper
+          effect="coverflow"
+          grabCursor
+          centeredSlides
+          slidesPerView="auto"
+          loop={loop}
+          keyboard={{ enabled: true }}
+          speed={reduceMotion ? 0 : 300}
+          coverflowEffect={{ rotate: 40, stretch: 0, depth: 100, modifier: 1, slideShadows }}
+          pagination={showPagination ? { clickable: true } : false}
+          modules={[EffectCoverflow, Keyboard, Pagination]}
+          onSwiper={(instance) => {
+            setSwiper(instance)
+            syncEdge(instance)
+            onSwiper?.(instance)
+          }}
+          onSlideChange={syncEdge}
+          onRealIndexChange={(instance) => onActiveIndexChange?.(instance.realIndex)}
+          className="w-full [--swiper-pagination-bullet-inactive-color:var(--muted-foreground)] [--swiper-pagination-color:var(--primary)]"
+          style={{ height: slideHeight + (showPagination ? PAGINATION_HEIGHT : 0) }}
         >
+          {slides.map((slide) => (
+            <SwiperSlide
+              key={slide.key}
+              className={slideClassName}
+              style={{ width: slideWidth, height: slideHeight }}
+            >
+              {slide.content}
+            </SwiperSlide>
+          ))}
+        </Swiper>
+      </div>
+
+      {hasNavigation ? (
+        <>
           {/* In RTL the previous slide sits on the right (start) and the next on the left (end). */}
           <NavButton
             label={previousLabel}
             icon={ArrowRight01Icon}
+            disabled={!loop && edge.beginning}
             onClick={() => swiper?.slidePrev()}
+            className={cn(
+              'col-start-1 row-start-2 justify-self-end sm:col-start-1 sm:row-start-1 sm:justify-self-center',
+              showPagination && 'sm:mb-12',
+            )}
           />
-          <NavButton label={nextLabel} icon={ArrowLeft01Icon} onClick={() => swiper?.slideNext()} />
-        </div>
+          <NavButton
+            label={nextLabel}
+            icon={ArrowLeft01Icon}
+            disabled={!loop && edge.end}
+            onClick={() => swiper?.slideNext()}
+            className={cn(
+              'col-start-2 row-start-2 justify-self-start sm:col-start-3 sm:row-start-1 sm:justify-self-center',
+              showPagination && 'sm:mb-12',
+            )}
+          />
+        </>
       ) : null}
     </motion.div>
   )
@@ -109,21 +143,29 @@ export function CoverflowCarousel({
 function NavButton({
   label,
   icon,
+  disabled,
+  className,
   onClick,
 }: {
   label: string
   icon: typeof ArrowLeft01Icon
+  disabled?: boolean
+  className?: string
   onClick: () => void
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="icon-lg"
       aria-label={label}
+      title={label}
+      disabled={disabled}
       onClick={onClick}
-      className="pointer-events-auto flex size-10 items-center justify-center rounded-full border border-border bg-background/85 text-foreground shadow-sm backdrop-blur transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+      className={cn('size-10 rounded-full', className)}
     >
-      <HugeiconsIcon icon={icon} className="size-5" />
-    </button>
+      <HugeiconsIcon icon={icon} className="size-5" aria-hidden="true" />
+    </Button>
   )
 }
 
